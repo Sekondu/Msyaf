@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; background: #EDEFEC; }
+    a { color: #0C7B93; text-decoration: none; }
+    a:hover { color: #095E70; }
+    ::-webkit-scrollbar { display: none; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  </style>
+</helmet>
+<section style="min-height: 100vh; display: grid; place-items: center; padding: 48px 24px; box-sizing: border-box; background: #EDEFEC;">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 18px;">
+    <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+      <div dir="rtl" ref="{{ setRootEl }}" style="--accent: #0C7B93; --coral: #E2643B; height: 100%; display: flex; flex-direction: column; font-family: 'Alexandria', sans-serif; background: #FCF9F2; color: #17252D;">
+
+        <!-- ═══════ TAB: EXPLORE ═══════ -->
+        <sc-if value="{{ isExplore }}" hint-placeholder-val="{{ true }}">
+          <div data-screen-label="استكشف — قائمة المزارع" ref="{{ setScroll }}" style="flex: 1; overflow-y: auto; animation: screenIn 0.28s ease;">
+            <header style="padding: 64px 22px 0;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 40px; height: 40px; border-radius: 13px; background: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 14.5 Q7.5 9.5 12 14.5 T21 14.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path><circle cx="17.5" cy="7" r="2.6" fill="#F4B840"></circle></svg>
+                </div>
+                <div>
+                  <div style="font-size: 22px; font-weight: 700; line-height: 1.2;">مصيف</div>
+                  <div style="font-size: 11.5px; font-weight: 300; color: #6B7A85;">مزارع للإيجار اليومي</div>
+                </div>
+                <sc-if value="{{ isLister }}" hint-placeholder-val="{{ false }}">
+                  <span style="margin-right: auto; background: #E8F2F4; color: var(--accent); font-size: 11px; font-weight: 600; padding: 6px 13px; border-radius: 100px;">وضع المضيف</span>
+                </sc-if>
+              </div>
+              <h1 style="margin: 22px 0 0; font-size: 26px; font-weight: 600; line-height: 1.5;">وين بدك <span style="position: relative; display: inline-block;">تصيّف<svg width="100%" height="7" viewBox="0 0 80 7" preserveAspectRatio="none" style="position: absolute; right: 0; bottom: -7px;"><path d="M2 5 Q20 1 40 4 T78 3" fill="none" stroke="#F4B840" stroke-width="3.5" stroke-linecap="round"></path></svg></span> هالصيف؟</h1>
+            </header>
+
+            <div style="display: flex; gap: 8px; padding: 22px 22px 0;">
+              <sc-for list="{{ cityTabs }}" as="c" hint-placeholder-count="3">
+                <button onClick="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+              </sc-for>
+            </div>
+
+            <div style="display: flex; gap: 7px; padding: 12px 22px 4px; overflow-x: auto; scrollbar-width: none;">
+              <sc-for list="{{ amenChips }}" as="a" hint-placeholder-count="6">
+                <button onClick="{{ a.on }}" style="{{ a.style }}">{{ a.label }}</button>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align: center; padding: 60px 40px; color: #93A1AA;">
+                <div style="font-size: 15px; font-weight: 500;">لا توجد مزارع بهذه الميزات</div>
+                <div style="font-size: 12.5px; font-weight: 300; margin-top: 6px;">جرّب إزالة بعض الفلاتر</div>
+              </div>
+            </sc-if>
+
+            <div style="display: flex; flex-direction: column; gap: 22px; padding: 16px 22px 40px;">
+              <sc-for list="{{ farms }}" as="f" hint-placeholder-count="3">
+                <article onClick="{{ f.open }}" style="background: #FFFFFF; border: 1px solid #F0E9DA; border-radius: 24px; padding: 9px 9px 0; box-shadow: 0 10px 26px rgba(23,37,45,0.06); cursor: pointer;" style-active="opacity: 0.75;">
+                  <div style="position: relative; height: 205px; border-radius: 17px; overflow: hidden;">
+                    <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="{{ f.slotId }}" shape="rect" placeholder="{{ f.placeholder }}" hint-size="100%,205px"></x-import>
+                    <span style="position: absolute; top: 11px; right: 11px; background: rgba(255,255,255,0.95); color: #17252D; font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 100px; pointer-events: none;">{{ f.city }}</span>
+                    <sc-if value="{{ f.mine }}" hint-placeholder-val="{{ false }}">
+                      <span style="position: absolute; top: 11px; left: 11px; background: var(--accent); color: #FFFFFF; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 100px; pointer-events: none;">مزرعتك</span>
+                    </sc-if>
+                    <span style="position: absolute; bottom: 10px; left: 10px; display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.96); padding: 4px 10px 4px 12px; border-radius: 100px; pointer-events: none;">
+                      <svg width="14" height="14" viewBox="0 0 24 24"><path d="M3 14.5 Q7.5 9.5 12 14.5 T21 14.5" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"></path><circle cx="17.5" cy="7" r="2.8" fill="#F4B840"></circle></svg>
+                      <span style="font-size: 10.5px; font-weight: 700; color: var(--accent);">مصيف</span>
+                    </span>
+                  </div>
+                  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 8px 14px;">
+                    <div style="min-width: 0;">
+                      <h3 style="margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5;">{{ f.name }}</h3>
+                      <p style="margin: 2px 0 0; font-size: 12px; font-weight: 300; color: #6B7A85; line-height: 1.7;">{{ f.tagline }}</p>
+                    </div>
+                    <div style="text-align: left; flex-shrink: 0;">
+                      <div style="font-size: 16px; font-weight: 700; color: var(--coral); white-space: nowrap;" dir="ltr">{{ f.fromSyp }} <span style="font-size: 10.5px; font-weight: 500;">ل.س</span></div>
+                      <div style="font-size: 11px; font-weight: 300; color: #6B7A85; white-space: nowrap;">لليوم<sc-if value="{{ showUsd }}" hint-placeholder-val="{{ true }}"> · <span dir="ltr">${{ f.fromUsd }}</span></sc-if></div>
+                    </div>
+                  </div>
+                </article>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ TAB: BECOME A HOST ═══════ -->
+        <sc-if value="{{ isHost }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="كن مضيفًا" ref="{{ setScroll }}" style="flex: 1; overflow-y: auto; animation: screenIn 0.28s ease;">
+            <header style="padding: 64px 22px 0;">
+              <div style="width: 54px; height: 54px; border-radius: 17px; background: linear-gradient(135deg, #F4B840, var(--coral)); display: flex; align-items: center; justify-content: center;">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M4 11.5L12 5l8 6.5" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M6.5 10v7.5h11V10" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 17.5v-3.5" stroke="#FFF" stroke-width="2" stroke-linecap="round"></path></svg>
+              </div>
+              <h1 style="margin: 18px 0 0; font-size: 26px; font-weight: 700; line-height: 1.5;">ضيّف مزرعتك<br>على مصيف</h1>
+              <p style="margin: 10px 0 0; font-size: 13.5px; font-weight: 300; line-height: 2; color: #4A5A64; text-wrap: pretty;">انقل إعلانك من مجموعات فيسبوك إلى صفحة أنيقة تُحجز من التقويم مباشرة — بدون رسائل ضائعة ولا تعليقات.</p>
+            </header>
+
+            <div style="display: flex; flex-direction: column; gap: 14px; padding: 26px 22px 0;">
+              <sc-for list="{{ hostPerks }}" as="p" hint-placeholder-count="3">
+                <div style="display: flex; gap: 14px; align-items: flex-start; background: #FFFFFF; border: 1px solid #F0E9DA; border-radius: 18px; padding: 16px 18px;">
+                  <span style="font-size: 21px; line-height: 1; margin-top: 2px;">{{ p.icon }}</span>
+                  <div>
+                    <div style="font-size: 14px; font-weight: 600;">{{ p.title }}</div>
+                    <div style="font-size: 12.5px; font-weight: 300; color: #6B7A85; line-height: 1.8; margin-top: 3px;">{{ p.sub }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="padding: 26px 22px 40px;">
+              <a href="https://wa.me/963991552222" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border-radius: 15px; background: #23A455; color: #FFFFFF; font-size: 15px; font-weight: 600;" style-active="transform: scale(0.98);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.8 14.1c-.25.7-1.4 1.3-2 1.4-.5.1-1.2.15-1.9-.1-.45-.14-1-.32-1.75-.64-3.1-1.33-5.1-4.43-5.25-4.64-.15-.2-1.25-1.66-1.25-3.17 0-1.5.8-2.24 1.1-2.55.28-.3.6-.37.8-.37h.6c.2 0 .45-.04.7.53.25.6.85 2.1.93 2.25.07.15.12.33.02.53-.1.2-.15.33-.3.5l-.45.53c-.15.15-.3.32-.13.62.17.3.75 1.24 1.6 2 1.1 1 2.03 1.3 2.32 1.44.3.15.46.13.63-.07.17-.2.72-.84.92-1.13.2-.3.4-.25.66-.15.27.1 1.7.8 2 .95.3.15.48.22.55.34.07.13.07.72-.18 1.42z"></path></svg>
+                تواصل معنا عبر واتساب
+              </a>
+              <p style="margin: 12px 0 0; text-align: center; font-size: 12px; font-weight: 300; color: #93A1AA;">نرد خلال ساعات ونجهّز حسابك ببضع دقائق</p>
+              <button onClick="{{ enterLister }}" style="margin-top: 22px; width: 100%; padding: 15px; border-radius: 15px; border: 1.5px solid #E4E0D2; background: #FFFFFF; color: #17252D; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.98);">أنا مضيف بالفعل — تسجيل الدخول</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ TAB: MY FARMS (lister) ═══════ -->
+        <sc-if value="{{ isMy }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="مزارعي" ref="{{ setScroll }}" style="flex: 1; overflow-y: auto; animation: screenIn 0.28s ease;">
+            <header style="padding: 64px 22px 0; display: flex; align-items: flex-start; justify-content: space-between;">
+              <div>
+                <h1 style="margin: 0; font-size: 24px; font-weight: 700;">مزارعي</h1>
+                <p style="margin: 4px 0 0; font-size: 12.5px; font-weight: 300; color: #6B7A85;">أهلًا {{ listerName }} 👋</p>
+              </div>
+              <button onClick="{{ exitLister }}" style="border: none; background: none; color: #93A1AA; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; padding: 6px 0;">تسجيل الخروج</button>
+            </header>
+
+            <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 22px 40px;">
+              <button onClick="{{ openAddFarm }}" style="display: flex; align-items: center; justify-content: center; gap: 9px; padding: 17px; border-radius: 18px; border: 1.5px dashed #B9CDD3; background: #F3F8F9; color: var(--accent); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.98);">
+                <span style="font-size: 18px; line-height: 1;">+</span> أضف مزرعة جديدة
+              </button>
+
+              <sc-for list="{{ myFarms }}" as="f" hint-placeholder-count="2">
+                <article style="background: #FFFFFF; border: 1px solid #F0E9DA; border-radius: 22px; padding: 9px; box-shadow: 0 8px 22px rgba(23,37,45,0.05);">
+                  <div style="position: relative; height: 130px; border-radius: 15px; overflow: hidden;">
+                    <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="{{ f.slotId }}" shape="rect" placeholder="{{ f.placeholder }}" hint-size="100%,130px"></x-import>
+                    <span style="position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.95); font-size: 10.5px; font-weight: 500; padding: 4px 11px; border-radius: 100px;">{{ f.city }}</span>
+                  </div>
+                  <div style="padding: 11px 7px 4px;">
+                    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+                      <h3 style="margin: 0; font-size: 15.5px; font-weight: 600;">{{ f.name }}</h3>
+                      <span style="font-size: 12px; font-weight: 600; color: var(--coral); white-space: nowrap;" dir="ltr">{{ f.fromSyp }} ل.س</span>
+                    </div>
+                    <div style="display: flex; gap: 14px; margin-top: 7px; font-size: 11.5px; font-weight: 300; color: #6B7A85;">
+                      <span>{{ f.availCount }} يوم متاح</span><span>·</span><span>{{ f.busyCount }} حجز</span><span>·</span><span>{{ f.pendCount }} طلب معلق</span>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 12px; padding-bottom: 6px;">
+                      <button onClick="{{ f.editAvail }}" style="flex: 1; padding: 11px; border-radius: 12px; border: none; background: var(--accent); color: #FFF; font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.97);">الأسعار والأيام</button>
+                      <button onClick="{{ f.open }}" style="flex: 1; padding: 11px; border-radius: 12px; border: 1.5px solid #E4E0D2; background: #FFF; color: #17252D; font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.97);">عرض الصفحة</button>
+                    </div>
+                  </div>
+                </article>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ TAB: REQUESTS (lister) ═══════ -->
+        <sc-if value="{{ isReqs }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="طلبات الحجز" ref="{{ setScroll }}" style="flex: 1; overflow-y: auto; animation: screenIn 0.28s ease;">
+            <header style="padding: 64px 22px 0;">
+              <h1 style="margin: 0; font-size: 24px; font-weight: 700;">طلبات الحجز</h1>
+              <p style="margin: 4px 0 0; font-size: 12.5px; font-weight: 300; color: #6B7A85;">وافق على الطلب ليتأكد الحجز ويُقفل اليوم</p>
+            </header>
+
+            <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 8px;">
+              <sc-if value="{{ noPending }}" hint-placeholder-val="{{ false }}">
+                <div style="text-align: center; padding: 34px 20px; background: #FFFFFF; border: 1px solid #F0E9DA; border-radius: 18px; color: #93A1AA; font-size: 13px; font-weight: 300;">لا توجد طلبات جديدة 🌤️</div>
+              </sc-if>
+              <sc-for list="{{ pendingReqs }}" as="r" hint-placeholder-count="2">
+                <article style="background: #FFFFFF; border: 1px solid #F0E9DA; border-radius: 20px; padding: 16px 18px; box-shadow: 0 8px 22px rgba(23,37,45,0.05);">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="background: #FBF3E0; color: #9A6B14; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 100px;">{{ r.farmName }}</span>
+                    <span style="font-size: 11px; font-weight: 300; color: #93A1AA;">{{ r.ago }}</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px;">
+                    <div style="font-size: 15.5px; font-weight: 600;">{{ r.name }}</div>
+                    <a href="{{ r.wa }}" target="_blank" style="font-size: 12.5px; font-weight: 500; color: #23A455;" dir="ltr">{{ r.phone }}</a>
+                  </div>
+                  <div style="display: flex; gap: 16px; margin-top: 8px; font-size: 12.5px; font-weight: 300; color: #4A5A64;">
+                    <span style="font-weight: 500; color: #17252D;">📅 {{ r.dayLabel }}</span>
+                    <span>{{ r.people }} شخصًا</span>
+                    <span style="margin-right: auto; font-weight: 600; color: var(--coral);" dir="ltr">{{ r.price }} ل.س</span>
+                  </div>
+                  <sc-if value="{{ r.notes }}" hint-placeholder-val="{{ false }}">
+                    <p style="margin: 10px 0 0; font-size: 12px; font-weight: 300; color: #6B7A85; background: #FAF7EF; border-radius: 10px; padding: 9px 12px; line-height: 1.8;">”{{ r.notes }}“</p>
+                  </sc-if>
+                  <div style="display: flex; gap: 8px; margin-top: 14px;">
+                    <button onClick="{{ r.accept }}" style="flex: 1.4; padding: 12px; border-radius: 12px; border: none; background: #23A455; color: #FFF; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.97);">قبول الحجز</button>
+                    <button onClick="{{ r.decline }}" style="flex: 1; padding: 12px; border-radius: 12px; border: 1.5px solid #F0DCD6; background: #FFF; color: #B3402A; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.97);">رفض</button>
+                  </div>
+                </article>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ hasHistory }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 12px 22px 40px;">
+                <h2 style="margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #6B7A85;">السجل</h2>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                  <sc-for list="{{ doneReqs }}" as="r" hint-placeholder-count="2">
+                    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #F3EEE2; border-radius: 15px; padding: 12px 16px;">
+                      <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 13px; font-weight: 500;">{{ r.name }} · <span style="font-weight: 300; color: #6B7A85;">{{ r.farmName }}</span></div>
+                        <div style="font-size: 11.5px; font-weight: 300; color: #93A1AA; margin-top: 2px;">{{ r.dayLabel }} · {{ r.people }} شخصًا</div>
+                      </div>
+                      <span style="{{ r.chipStyle }}">{{ r.chipText }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ SCREEN: LISTING ═══════ -->
+        <sc-if value="{{ isListing }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="صفحة المزرعة" ref="{{ setScroll }}" style="height: 100%; overflow-y: auto; animation: screenIn 0.28s ease;">
+            <div style="position: relative;">
+              <div style="display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;">
+                <sc-for list="{{ slides }}" as="s" hint-placeholder-count="3">
+                  <div style="flex: 0 0 100%; height: 295px; scroll-snap-align: start; position: relative;">
+                    <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="{{ s.id }}" shape="rect" placeholder="{{ s.ph }}" hint-size="100%,295px"></x-import>
+                  </div>
+                </sc-for>
+              </div>
+              <button onClick="{{ closeScreen }}" style="position: absolute; top: 62px; right: 16px; width: 40px; height: 40px; border-radius: 100px; border: none; background: rgba(255,255,255,0.95); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(23,37,45,0.12);" style-active="transform: scale(0.92);">
+                <svg width="10" height="16" viewBox="0 0 12 20" fill="none"><path d="M2 2l8 8-8 8" stroke="#17252D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+              <span style="position: absolute; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.96); padding: 4px 10px 4px 12px; border-radius: 100px; pointer-events: none;">
+                <svg width="14" height="14" viewBox="0 0 24 24"><path d="M3 14.5 Q7.5 9.5 12 14.5 T21 14.5" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"></path><circle cx="17.5" cy="7" r="2.8" fill="#F4B840"></circle></svg>
+                <span style="font-size: 10.5px; font-weight: 700; color: var(--accent);">مصيف</span>
+              </span>
+            </div>
+
+            <div style="padding: 20px 22px 0;">
+              <span style="font-size: 12px; font-weight: 400; color: var(--accent);">{{ curCity }}</span>
+              <h2 style="margin: 4px 0 0; font-size: 23px; font-weight: 600; line-height: 1.45;">{{ curName }}</h2>
+              <p style="margin: 4px 0 0; font-size: 12.5px; font-weight: 300; color: #6B7A85;">يديرها {{ curOwner }} · يردّ عادة خلال ساعة</p>
+
+              <div style="display: flex; align-items: center; gap: 22px; margin-top: 18px; padding: 15px 18px; background: #F6F1E4; border-radius: 16px;">
+                <div style="flex: 1;">
+                  <div style="font-size: 11.5px; font-weight: 300; color: #6B7A85;">وقت الزيارة</div>
+                  <div style="font-size: 14px; font-weight: 600; margin-top: 2px; white-space: nowrap;">{{ curTime }}</div>
+                </div>
+                <div style="width: 1px; height: 32px; background: #E2DAC6;"></div>
+                <div style="flex: 1;">
+                  <div style="font-size: 11.5px; font-weight: 300; color: #6B7A85;">يوم كامل حتى</div>
+                  <div style="font-size: 14px; font-weight: 600; margin-top: 2px;">{{ curCap }} شخصًا</div>
+                </div>
+              </div>
+
+              <p style="margin: 18px 0 0; font-size: 13.5px; font-weight: 300; line-height: 2; color: #3D4C55; text-wrap: pretty;">{{ curDesc }}</p>
+
+              <h3 style="margin: 26px 0 12px; font-size: 16px; font-weight: 600;">الميزات</h3>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 11px 14px;">
+                <sc-for list="{{ curAmens }}" as="a" hint-placeholder-count="8">
+                  <div style="display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 300; color: #3D4C55;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink: 0;"><circle cx="12" cy="12" r="11" fill="#E8F2F4"></circle><path d="M7.5 12.2l2.8 2.8 6-6.2" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    <span>{{ a }}</span>
+                  </div>
+                </sc-for>
+              </div>
+
+              <h3 style="margin: 28px 0 2px; font-size: 16px; font-weight: 600;">اختر يوم الزيارة</h3>
+              <p style="margin: 0 0 12px; font-size: 12px; font-weight: 300; color: #6B7A85;">السعر تحت كل يوم بآلاف الليرات</p>
+              <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+                <sc-for list="{{ monthTabs }}" as="m" hint-placeholder-count="2">
+                  <button onClick="{{ m.on }}" style="{{ m.style }}">{{ m.label }}</button>
+                </sc-for>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px;">
+                <sc-for list="{{ wdNames }}" as="w" hint-placeholder-count="7">
+                  <div style="text-align: center; font-size: 10.5px; font-weight: 400; color: #93A1AA; padding: 2px 0;">{{ w }}</div>
+                </sc-for>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-bottom: 8px;">
+                <sc-for list="{{ calDays }}" as="d" hint-placeholder-count="35">
+                  <div onClick="{{ d.on }}" style="{{ d.style }}">
+                    <span style="{{ d.numStyle }}">{{ d.n }}</span>
+                    <span style="{{ d.subStyle }}">{{ d.sub }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; align-items: center; gap: 16px; padding-bottom: 10px;">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 300; color: #6B7A85;"><span style="width: 9px; height: 9px; border-radius: 100px; background: #FFFFFF; border: 1.5px solid #CBD5DB;"></span> متاح</span>
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 300; color: #6B7A85;"><span style="width: 9px; height: 9px; border-radius: 100px; background: #EDE9DE;"></span> محجوز</span>
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 300; color: #6B7A85;"><span style="width: 9px; height: 9px; border-radius: 100px; background: var(--accent);"></span> اختيارك</span>
+              </div>
+            </div>
+
+            <div style="position: sticky; bottom: 0; padding: 14px 22px 42px; background: linear-gradient(to top, #FCF9F2 78%, rgba(252,249,242,0));">
+              <button onClick="{{ ctaOn }}" style="{{ ctaStyle }}" style-active="transform: scale(0.98);">{{ ctaText }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ SCREEN: REQUEST FORM ═══════ -->
+        <sc-if value="{{ isRequest }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="طلب الحجز" ref="{{ setScroll }}" style="height: 100%; overflow-y: auto; animation: screenIn 0.28s ease;">
+            <header style="padding: 64px 22px 0; display: flex; align-items: center; gap: 12px;">
+              <button onClick="{{ backToListing }}" style="width: 38px; height: 38px; border-radius: 100px; border: 1px solid #EAE4D6; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;" style-active="transform: scale(0.92);">
+                <svg width="9" height="15" viewBox="0 0 12 20" fill="none"><path d="M2 2l8 8-8 8" stroke="#17252D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+              <div>
+                <div style="font-size: 18px; font-weight: 600; line-height: 1.3;">طلب حجز</div>
+                <div style="font-size: 12px; font-weight: 300; color: #6B7A85;">{{ curName }} · {{ curCity }}</div>
+              </div>
+            </header>
+
+            <div style="padding: 20px 22px 50px; display: flex; flex-direction: column; gap: 18px;">
+              <div style="background: #F6F1E4; border-radius: 16px; padding: 15px 18px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="font-weight: 300; color: #6B7A85;">اليوم</span><span style="font-weight: 600;">{{ selLabel }}</span></div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="font-weight: 300; color: #6B7A85;">وقت الزيارة</span><span style="font-weight: 500;">{{ curTime }}</span></div>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; border-top: 1px solid #E9E2D0; padding-top: 10px; margin-top: 2px;">
+                  <span style="font-weight: 300; color: #6B7A85;">سعر اليوم</span>
+                  <span style="display: flex; align-items: baseline; gap: 6px;">
+                    <span style="font-weight: 700; font-size: 16px; color: var(--coral);" dir="ltr">{{ selSyp }} ل.س</span>
+                    <sc-if value="{{ showUsd }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 300; color: #6B7A85;" dir="ltr">${{ selUsd }}</span></sc-if>
+                  </span>
+                </div>
+              </div>
+
+              <label style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">الاسم الكامل</span>
+                <input value="{{ name }}" onChange="{{ setName }}" placeholder="مثال: محمد العلي" style="padding: 14px 16px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; font-size: 14.5px; font-weight: 400; font-family: inherit; color: #17252D; outline: none; box-sizing: border-box; width: 100%;" style-focus="border-color: var(--accent);">
+              </label>
+
+              <label style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">رقم الهاتف</span>
+                <input value="{{ phone }}" onChange="{{ setPhone }}" dir="ltr" inputMode="tel" placeholder="09XX XXX XXX" style="padding: 14px 16px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; font-size: 14.5px; font-weight: 400; font-family: inherit; color: #17252D; outline: none; box-sizing: border-box; width: 100%; text-align: left;" style-focus="border-color: var(--accent);">
+              </label>
+
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">العدد المتوقع للأشخاص</span>
+                <div style="display: flex; align-items: center; justify-content: space-between; border: 1.5px solid #EAE4D6; background: #FFFFFF; border-radius: 14px; padding: 8px 10px;">
+                  <button onClick="{{ peopleInc }}" style="width: 40px; height: 40px; border-radius: 11px; border: none; background: #F6F1E4; color: #17252D; font-size: 20px; font-weight: 500; cursor: pointer;" style-active="transform: scale(0.9);">+</button>
+                  <span style="font-size: 17px; font-weight: 700;" dir="ltr">{{ people }}</span>
+                  <button onClick="{{ peopleDec }}" style="width: 40px; height: 40px; border-radius: 11px; border: none; background: #F6F1E4; color: #17252D; font-size: 20px; font-weight: 500; cursor: pointer;" style-active="transform: scale(0.9);">−</button>
+                </div>
+              </div>
+
+              <label style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">ملاحظات <span style="font-weight: 300; color: #93A1AA;">(اختياري)</span></span>
+                <textarea value="{{ notes }}" onChange="{{ setNotes }}" rows="{{ notesRows }}" placeholder="أي طلبات خاصة لصاحب المزرعة…" style="padding: 14px 16px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; font-size: 14px; font-weight: 300; font-family: inherit; color: #17252D; outline: none; resize: none; box-sizing: border-box; width: 100%;" style-focus="border-color: var(--accent);"></textarea>
+              </label>
+
+              <p style="margin: 0; font-size: 12px; font-weight: 300; line-height: 1.9; color: #6B7A85;">الحجز يتأكد بعد موافقة صاحب المزرعة، والاتفاق على العربون والدفع يتم بينكما مباشرة.</p>
+
+              <sc-if value="{{ err }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size: 12.5px; font-weight: 500; color: #B3402A; background: #FBEEEA; border-radius: 12px; padding: 12px 16px;">{{ err }}</div>
+              </sc-if>
+
+              <button onClick="{{ submit }}" style="padding: 16px; border-radius: 14px; border: none; background: var(--accent); color: #FFFFFF; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.98);">إرسال طلب الحجز</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ SCREEN: SENT ═══════ -->
+        <sc-if value="{{ isSent }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="تم إرسال الطلب" style="height: 100%; overflow-y: auto; animation: screenIn 0.28s ease; display: flex; flex-direction: column;">
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 30px 60px; text-align: center;">
+              <div style="animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                <svg width="84" height="84" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--accent)"></circle><path d="M7.6 12.3l2.7 2.7 6-6.3" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </div>
+              <h2 style="margin: 20px 0 0; font-size: 22px; font-weight: 600;">تم إرسال طلبك</h2>
+              <p style="margin: 8px 0 0; font-size: 13px; font-weight: 300; line-height: 2; color: #6B7A85; text-wrap: pretty;">وصل طلبك إلى {{ curOwner }}.<br>عند موافقته سيتواصل معك على <span dir="ltr" style="font-weight: 600; color: #17252D;">{{ sentPhone }}</span></p>
+
+              <div style="margin-top: 24px; width: 100%; background: #FFFFFF; border: 1px solid #F0E9DA; border-radius: 16px; padding: 15px 18px; display: flex; flex-direction: column; gap: 8px; text-align: right;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="font-weight: 300; color: #6B7A85;">المزرعة</span><span style="font-weight: 600;">{{ curName }}</span></div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="font-weight: 300; color: #6B7A85;">اليوم</span><span style="font-weight: 500;">{{ selLabel }}</span></div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="font-weight: 300; color: #6B7A85;">عدد الأشخاص</span><span style="font-weight: 500;" dir="ltr">{{ sentPeople }}</span></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                  <span style="font-weight: 300; color: #6B7A85;">الحالة</span>
+                  <span style="display: flex; align-items: center; gap: 6px; font-weight: 500; color: #9A6B14;"><span style="width: 7px; height: 7px; border-radius: 100px; background: #F4B840;"></span> بانتظار الموافقة</span>
+                </div>
+              </div>
+
+              <button onClick="{{ closeScreen }}" style="margin-top: 28px; padding: 14px 36px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; color: #17252D; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.97);">العودة إلى المزارع</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ SCREEN: ADD FARM ═══════ -->
+        <sc-if value="{{ isAddFarm }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="إضافة مزرعة" ref="{{ setScroll }}" style="height: 100%; overflow-y: auto; animation: screenIn 0.28s ease;">
+            <header style="padding: 64px 22px 0; display: flex; align-items: center; gap: 12px;">
+              <button onClick="{{ closeScreen }}" style="width: 38px; height: 38px; border-radius: 100px; border: 1px solid #EAE4D6; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;" style-active="transform: scale(0.92);">
+                <svg width="9" height="15" viewBox="0 0 12 20" fill="none"><path d="M2 2l8 8-8 8" stroke="#17252D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+              <div>
+                <div style="font-size: 18px; font-weight: 600;">مزرعة جديدة</div>
+                <div style="font-size: 12px; font-weight: 300; color: #6B7A85;">الخطوة 1 من 2 — المعلومات</div>
+              </div>
+            </header>
+
+            <div style="padding: 20px 22px 50px; display: flex; flex-direction: column; gap: 18px;">
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">صور المزرعة</span>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px; height: 130px;">
+                  <div style="border-radius: 14px; overflow: hidden;"><x-import component-from-global-scope="image-slot" from="./image-slot.js" id="new-farm-1" shape="rect" placeholder="الصورة الرئيسية" hint-size="100%,130px"></x-import></div>
+                  <div style="display: grid; grid-template-rows: 1fr 1fr; gap: 8px;">
+                    <div style="border-radius: 14px; overflow: hidden;"><x-import component-from-global-scope="image-slot" from="./image-slot.js" id="new-farm-2" shape="rect" placeholder="صورة 2" hint-size="100%,61px"></x-import></div>
+                    <div style="border-radius: 14px; overflow: hidden;"><x-import component-from-global-scope="image-slot" from="./image-slot.js" id="new-farm-3" shape="rect" placeholder="صورة 3" hint-size="100%,61px"></x-import></div>
+                  </div>
+                </div>
+              </div>
+
+              <label style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">اسم المزرعة</span>
+                <input value="{{ nfName }}" onChange="{{ nfSetName }}" placeholder="مثال: مزرعة الوادي الأخضر" style="padding: 14px 16px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; font-size: 14.5px; font-family: inherit; color: #17252D; outline: none; box-sizing: border-box; width: 100%;" style-focus="border-color: var(--accent);">
+              </label>
+
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">المدينة</span>
+                <div style="display: flex; gap: 8px;">
+                  <sc-for list="{{ nfCities }}" as="c" hint-placeholder-count="2">
+                    <button onClick="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+
+              <label style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">سطر تعريفي واحد</span>
+                <input value="{{ nfLine }}" onChange="{{ nfSetLine }}" placeholder="مثال: مسبح كبير وجلسات مطلة على البساتين" style="padding: 14px 16px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; font-size: 14px; font-family: inherit; color: #17252D; outline: none; box-sizing: border-box; width: 100%;" style-focus="border-color: var(--accent);">
+              </label>
+
+              <label style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">الوصف الكامل</span>
+                <textarea value="{{ nfDesc }}" onChange="{{ nfSetDesc }}" rows="{{ nfDescRows }}" placeholder="اوصف المسبح، الجلسات، المطبخ، وكل ما يميز مزرعتك…" style="padding: 14px 16px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; font-size: 14px; font-weight: 300; font-family: inherit; color: #17252D; outline: none; resize: none; box-sizing: border-box; width: 100%; line-height: 1.9;" style-focus="border-color: var(--accent);"></textarea>
+              </label>
+
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">الميزات <span style="font-weight: 300; color: #93A1AA;">({{ nfAmenCount }} مختارة)</span></span>
+                <div style="display: flex; flex-wrap: wrap; gap: 7px;">
+                  <sc-for list="{{ nfAmenChips }}" as="a" hint-placeholder-count="10">
+                    <button onClick="{{ a.on }}" style="{{ a.style }}">{{ a.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px;">
+                <label style="flex: 1; display: flex; flex-direction: column; gap: 7px;">
+                  <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">من الساعة</span>
+                  <select value="{{ nfStart }}" onChange="{{ nfSetStart }}" style="padding: 13px 12px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; font-size: 14px; font-family: inherit; color: #17252D; outline: none; appearance: none;">
+                    <sc-for list="{{ startOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for>
+                  </select>
+                </label>
+                <label style="flex: 1; display: flex; flex-direction: column; gap: 7px;">
+                  <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">إلى الساعة</span>
+                  <select value="{{ nfEnd }}" onChange="{{ nfSetEnd }}" style="padding: 13px 12px; border-radius: 14px; border: 1.5px solid #EAE4D6; background: #FFFFFF; font-size: 14px; font-family: inherit; color: #17252D; outline: none; appearance: none;">
+                    <sc-for list="{{ endOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for>
+                  </select>
+                </label>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">الحد الأقصى للأشخاص</span>
+                <div style="display: flex; align-items: center; justify-content: space-between; border: 1.5px solid #EAE4D6; background: #FFFFFF; border-radius: 14px; padding: 8px 10px;">
+                  <button onClick="{{ nfCapInc }}" style="width: 40px; height: 40px; border-radius: 11px; border: none; background: #F6F1E4; font-size: 20px; cursor: pointer;" style-active="transform: scale(0.9);">+</button>
+                  <span style="font-size: 17px; font-weight: 700;" dir="ltr">{{ nfCap }}</span>
+                  <button onClick="{{ nfCapDec }}" style="width: 40px; height: 40px; border-radius: 11px; border: none; background: #F6F1E4; font-size: 20px; cursor: pointer;" style-active="transform: scale(0.9);">−</button>
+                </div>
+              </div>
+
+              <sc-if value="{{ nfErr }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size: 12.5px; font-weight: 500; color: #B3402A; background: #FBEEEA; border-radius: 12px; padding: 12px 16px;">{{ nfErr }}</div>
+              </sc-if>
+
+              <button onClick="{{ nfNext }}" style="padding: 16px; border-radius: 14px; border: none; background: var(--accent); color: #FFFFFF; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.98);">التالي: الأسعار والأيام ←</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ SCREEN: AVAILABILITY & PRICING ═══════ -->
+        <sc-if value="{{ isAvail }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="الأسعار والأيام" ref="{{ setScroll }}" style="height: 100%; overflow-y: auto; animation: screenIn 0.28s ease;">
+            <header style="padding: 64px 22px 0; display: flex; align-items: center; gap: 12px;">
+              <button onClick="{{ availBack }}" style="width: 38px; height: 38px; border-radius: 100px; border: 1px solid #EAE4D6; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;" style-active="transform: scale(0.92);">
+                <svg width="9" height="15" viewBox="0 0 12 20" fill="none"><path d="M2 2l8 8-8 8" stroke="#17252D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+              <div>
+                <div style="font-size: 18px; font-weight: 600;">الأسعار والأيام</div>
+                <div style="font-size: 12px; font-weight: 300; color: #6B7A85;">{{ availFarmName }}</div>
+              </div>
+            </header>
+
+            <div style="padding: 20px 22px 40px;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <span style="font-size: 13px; font-weight: 500; color: #3D4C55;">فئات الأسعار <span style="font-weight: 300; color: #93A1AA;">— اختر فئة ثم علّم الأيام</span></span>
+                <sc-for list="{{ tierRows }}" as="t" hint-placeholder-count="2">
+                  <button onClick="{{ t.on }}" style="{{ t.style }}">
+                    <span style="display: flex; align-items: center; gap: 9px;">
+                      <span style="{{ t.dotStyle }}"></span>
+                      <span style="font-size: 13px; font-weight: 600;">{{ t.name }}</span>
+                    </span>
+                    <span style="display: flex; align-items: baseline; gap: 8px;">
+                      <span style="font-size: 14px; font-weight: 700;" dir="ltr">{{ t.syp }} ل.س</span>
+                      <span style="font-size: 11px; font-weight: 300; color: #93A1AA;">{{ t.count }} يوم</span>
+                    </span>
+                  </button>
+                </sc-for>
+
+                <sc-if value="{{ showNewTier }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; gap: 8px; align-items: center; background: #FFFFFF; border: 1.5px dashed #CBD5DB; border-radius: 14px; padding: 10px;">
+                    <input value="{{ ntName }}" onChange="{{ ntSetName }}" placeholder="اسم الفئة" style="flex: 1.3; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #EAE4D6; font-size: 12.5px; font-family: inherit; outline: none;">
+                    <input value="{{ ntSyp }}" onChange="{{ ntSetSyp }}" dir="ltr" inputMode="numeric" placeholder="بالآلاف" style="flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #EAE4D6; font-size: 12.5px; font-family: inherit; outline: none; text-align: left;">
+                    <button onClick="{{ ntAdd }}" style="padding: 10px 16px; border-radius: 10px; border: none; background: var(--accent); color: #FFF; font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer;">إضافة</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ canAddTier }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ toggleNewTier }}" style="align-self: flex-start; border: none; background: none; color: var(--accent); font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer; padding: 4px 2px;">{{ newTierToggleLabel }}</button>
+                </sc-if>
+              </div>
+
+              <div style="display: flex; gap: 8px; margin: 18px 0 12px;">
+                <sc-for list="{{ availMonthTabs }}" as="m" hint-placeholder-count="2">
+                  <button onClick="{{ m.on }}" style="{{ m.style }}">{{ m.label }}</button>
+                </sc-for>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px;">
+                <sc-for list="{{ bulkBtns }}" as="b" hint-placeholder-count="4">
+                  <button onClick="{{ b.on }}" style="padding: 8px 14px; border-radius: 100px; border: 1px solid #E4E0D2; background: #FFFFFF; color: #4A5A64; font-size: 11.5px; font-weight: 500; font-family: inherit; cursor: pointer;" style-active="background: #F6F1E4;">{{ b.label }}</button>
+                </sc-for>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px;">
+                <sc-for list="{{ wdNames }}" as="w" hint-placeholder-count="7">
+                  <div style="text-align: center; font-size: 10.5px; font-weight: 400; color: #93A1AA; padding: 2px 0;">{{ w }}</div>
+                </sc-for>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;">
+                <sc-for list="{{ paintDays }}" as="d" hint-placeholder-count="35">
+                  <div onClick="{{ d.on }}" style="{{ d.style }}">
+                    <span style="{{ d.numStyle }}">{{ d.n }}</span>
+                    <span style="{{ d.subStyle }}">{{ d.sub }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <p style="margin: 12px 0 0; font-size: 11.5px; font-weight: 300; color: #93A1AA; line-height: 1.8;">اضغط على اليوم لتعليمه بالفئة المختارة، واضغط مجددًا لإيقافه. الأيام المحجوزة مقفلة.</p>
+
+              <button onClick="{{ availSave }}" style="margin-top: 20px; width: 100%; padding: 16px; border-radius: 14px; border: none; background: var(--accent); color: #FFFFFF; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;" style-active="transform: scale(0.98);">حفظ ونشر</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════ TAB BAR ═══════ -->
+        <sc-if value="{{ showTabBar }}" hint-placeholder-val="{{ true }}">
+          <nav style="display: flex; background: #FFFFFF; border-top: 1px solid #F0E9DA; padding: 10px 8px 26px;">
+            <sc-for list="{{ tabItems }}" as="t" hint-placeholder-count="3">
+              <button onClick="{{ t.on }}" style="{{ t.style }}">
+                <span style="position: relative; display: inline-flex;">
+                  <span style="{{ t.iconWrap }}">{{ t.icon }}</span>
+                  <sc-if value="{{ t.badge }}" hint-placeholder-val="{{ false }}">
+                    <span style="position: absolute; top: -4px; left: -10px; min-width: 17px; height: 17px; border-radius: 100px; background: var(--coral); color: #FFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px;" dir="ltr">{{ t.badge }}</span>
+                  </sc-if>
+                </span>
+                <span style="{{ t.labelStyle }}">{{ t.label }}</span>
+              </button>
+            </sc-for>
+          </nav>
+        </sc-if>
+
+      </div>
+    </x-import>
+    <p style="margin: 0; font-family: 'Alexandria', sans-serif; font-size: 13px; font-weight: 300; color: #6B7A85;" dir="rtl">مصيف — نموذج تفاعلي · الزائر + المضيف</p>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: {&quot;width&quot;: 620, &quot;height&quot;: 1020},
+  &quot;accent&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#0C7B93&quot;, &quot;options&quot;: [&quot;#0C7B93&quot;, &quot;#0E8A78&quot;, &quot;#1D6FA8&quot;], &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;الهوية&quot;},
+  &quot;coral&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#E2643B&quot;, &quot;options&quot;: [&quot;#E2643B&quot;, &quot;#D9822B&quot;, &quot;#C94F53&quot;], &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;الهوية&quot;},
+  &quot;showUsd&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;الأسعار&quot;}
+}">
+const AMENITIES = [
+  { id: 'pool', label: 'مسبح' },
+  { id: 'heated', label: 'مسبح مدفأ' },
+  { id: 'kids-pool', label: 'قسم أطفال' },
+  { id: 'playground', label: 'ألعاب أطفال' },
+  { id: 'bbq', label: 'مشوى' },
+  { id: 'mandi', label: 'بير مندي' },
+  { id: 'salon-ac', label: 'صالون مكيّف' },
+  { id: 'seating', label: 'جلسات خارجية' },
+  { id: 'grass', label: 'عشب طبيعي' },
+  { id: 'kitchen', label: 'مطبخ مجهز' },
+  { id: 'hot-water', label: 'ماء ساخن' },
+  { id: 'power', label: 'كهرباء احتياطية' },
+  { id: 'heritage', label: 'بيت عربي' },
+  { id: 'waterfall', label: 'شلال' }
+];
+const AMEN_LABEL = {}; AMENITIES.forEach(a => AMEN_LABEL[a.id] = a.label);
+
+const MONTHS = {
+  7: { name: 'تموز', days: 31, firstWd: 3, today: 10 },
+  8: { name: 'آب', days: 31, firstWd: 6, today: 0 }
+};
+const DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const TIER_COLORS = ['#0C7B93', '#F4B840', '#E2643B', '#7B5EA7'];
+const LISTER = 'أبو العبد';
+
+function wdOf(m, d) { return (MONTHS[m].firstWd + d - 1) % 7; }
+function buildAvail(wkTier, weTier) {
+  const out = {};
+  [7, 8].forEach(m => {
+    out[m] = {};
+    for (let d = 1; d <= MONTHS[m].days; d++) {
+      const wd = wdOf(m, d);
+      out[m][d] = (wd === 4 || wd === 5 || wd === 6) ? weTier : wkTier;
+    }
+  });
+  return out;
+}
+
+function initFarms() {
+  return [
+    {
+      id: 1, name: 'مزرعة الياسمين', city: 'دير عطية', owner: 'أبو العبد', cap: 30,
+      tagline: 'مسبح أوفرفلو مع شلال جداري وقسم للأطفال',
+      time: '10:00 ص – 10:00 م',
+      tiers: [
+        { name: 'أيام الأسبوع', syp: 250, usd: 25 },
+        { name: 'نهاية الأسبوع', syp: 400, usd: 40 }
+      ],
+      avail: buildAvail(0, 1),
+      busy: { 7: [10, 11, 17, 24, 25], 8: [1] },
+      amens: ['pool', 'kids-pool', 'waterfall', 'seating', 'salon-ac', 'kitchen', 'mandi', 'hot-water'],
+      desc: 'مسبح أوفرفلو مفلتر بعمق متدرّج من متر إلى 210 سم، مع قسم خاص للأطفال وشلال جداري. جلسات ظليلة ومساحة عشب خضراء تناسب العائلات والأصدقاء.'
+    },
+    {
+      id: 2, name: 'مزرعة نبع القلمون', city: 'النبك', owner: 'أبو ليث', cap: 40,
+      tagline: 'جلسات مطلة على البساتين ومسبح مدفأ',
+      time: '9:00 ص – 11:00 م',
+      tiers: [
+        { name: 'أيام الأسبوع', syp: 300, usd: 30 },
+        { name: 'نهاية الأسبوع', syp: 450, usd: 45 }
+      ],
+      avail: buildAvail(0, 1),
+      busy: { 7: [16, 17, 23, 30], 8: [7, 8] },
+      amens: ['heated', 'seating', 'salon-ac', 'kitchen', 'bbq', 'mandi', 'playground', 'hot-water', 'power'],
+      desc: 'مسبح مدفأ يصلح لكل المواسم، وجلسات خارجية مطلة على بساتين النبك. صالونان منفصلان يناسبان العائلات الكبيرة والمناسبات.'
+    },
+    {
+      id: 3, name: 'مزرعة بيت جدّي', city: 'دير عطية', owner: 'أبو العبد', cap: 25,
+      tagline: 'بيت عربي قديم بحديقة واسعة وبير مندي',
+      time: '10:00 ص – 9:00 م',
+      tiers: [
+        { name: 'سعر موحد', syp: 220, usd: 22 },
+        { name: 'الجمعة والأعياد', syp: 325, usd: 32 }
+      ],
+      avail: buildAvail(0, 1),
+      busy: { 7: [11, 18, 25], 8: [] },
+      amens: ['heritage', 'grass', 'pool', 'seating', 'kitchen', 'mandi', 'playground', 'hot-water'],
+      desc: 'بيت عربي قديم مرمم بعناية حول أرض ديار مفتوحة، تحيط به أشجار مثمرة وجلسات تراثية. تجربة قلمونية أصيلة بهدوء تام.'
+    },
+    {
+      id: 4, name: 'مزرعة الواحة الخضراء', city: 'النبك', owner: 'أبو محمود', cap: 50,
+      tagline: 'مساحات عشب واسعة وألعاب أطفال ومشوى حجري',
+      time: '10:00 ص – 10:00 م',
+      tiers: [
+        { name: 'أيام الأسبوع', syp: 350, usd: 35 },
+        { name: 'نهاية الأسبوع', syp: 500, usd: 50 }
+      ],
+      avail: buildAvail(0, 1),
+      busy: { 7: [17, 18, 24, 31], 8: [14, 15] },
+      amens: ['pool', 'waterfall', 'grass', 'playground', 'salon-ac', 'kitchen', 'bbq', 'power', 'hot-water'],
+      desc: 'أكبر مساحة عشب طبيعي في المنطقة مع مسبح 12×5 وشلال علوي. مجهزة بالكامل للعائلات: ألعاب أطفال، صالون مكيّف، ومشوى شيمينيه.'
+    }
+  ];
+}
+
+function initReqs() {
+  return [
+    { id: 1, farmId: 1, name: 'أحمد شعبان', phone: '0991 234 567', people: 12, m: 7, d: 18, status: 'pending', ago: 'قبل ساعة', notes: 'عيد ميلاد للأطفال، هل يمكن الوصول باكرًا؟' },
+    { id: 2, farmId: 3, name: 'لينا حداد', phone: '0944 555 210', people: 8, m: 7, d: 19, status: 'pending', ago: 'قبل 3 ساعات', notes: '' },
+    { id: 3, farmId: 1, name: 'عمر قباني', phone: '0933 777 888', people: 25, m: 8, d: 6, status: 'pending', ago: 'أمس', notes: 'جلسة عائلية كبيرة' },
+    { id: 4, farmId: 1, name: 'سامر ونوس', phone: '0955 111 222', people: 15, m: 7, d: 11, status: 'accepted', ago: '', notes: '' },
+    { id: 5, farmId: 3, name: 'رنا مارتيني', phone: '0966 333 444', people: 6, m: 7, d: 5, status: 'declined', ago: '', notes: '' }
+  ];
+}
+
+class Component extends DCLogic {
+  state = {
+    mode: 'visitor', tab: 'explore', screen: null,
+    farms: initFarms(), reqs: initReqs(),
+    city: 'الكل', filters: [], farmId: 1, month: 7, selDay: null,
+    name: '', phone: '', people: 10, notes: '', err: '', req: null,
+    nf: { name: '', city: 'النبك', line: '', desc: '', amens: [], start: '10:00 ص', end: '10:00 م', cap: 30 },
+    nfErr: '',
+    availFarmId: 1, availMonth: 7, tierSel: 0,
+    showNewTier: false, ntName: '', ntSyp: ''
+  };
+
+  componentDidUpdate(pp, ps) {
+    if ((ps.screen !== this.state.screen || ps.tab !== this.state.tab) && this._scroll) this._scroll.scrollTop = 0;
+    this.applyVars();
+  }
+  componentDidMount() { this.applyVars(); }
+  applyVars() {
+    if (!this._root) return;
+    this._root.style.setProperty('--accent', this.props.accent ?? '#0C7B93');
+    this._root.style.setProperty('--coral', this.props.coral ?? '#E2643B');
+  }
+
+  fmt(n) { return (n * 1000).toLocaleString('en-US'); }
+  dayLabel(m, d) { return DAY_NAMES[wdOf(m, d)] + ' ' + d + ' ' + MONTHS[m].name; }
+
+  farmOf(id) { return this.state.farms.find(f => f.id === id); }
+  minPrice(f) { return Math.min.apply(null, f.tiers.map(t => t.syp)); }
+  minUsd(f) { const t = f.tiers.reduce((a, b) => a.syp <= b.syp ? a : b); return t.usd; }
+
+  chipStyle(on, extra) {
+    return Object.assign({
+      padding: '9px 16px', borderRadius: 100, border: on ? 'none' : '1px solid #E4E0D2',
+      background: on ? 'var(--accent)' : '#FFFFFF', color: on ? '#FFFFFF' : '#4A5A64',
+      fontSize: 12.5, fontWeight: on ? 600 : 400, fontFamily: 'inherit', cursor: 'pointer',
+      whiteSpace: 'nowrap', flexShrink: 0
+    }, extra || {});
+  }
+
+  renderVals() {
+    const s = this.state;
+    const P = this.props;
+    const showUsd = P.showUsd ?? true;
+    const farm = this.farmOf(s.farmId) || s.farms[0];
+    const isLister = s.mode === 'lister';
+
+    // ----- tabs -----
+    const setTab = (tab) => () => this.setState({ tab, screen: null, err: '' });
+    const pendCount = s.reqs.filter(r => r.status === 'pending').length;
+    const icon = (paths) => React.createElement('svg', { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', key: 'i' }, paths);
+    const st = (active) => ({
+      flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+      border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: '4px 0'
+    });
+    const iconWrap = (active) => ({ display: 'inline-flex', color: active ? 'var(--accent)' : '#A9B4BB' });
+    const lbl = (active) => ({ fontSize: 10.5, fontWeight: active ? 600 : 400, color: active ? 'var(--accent)' : '#A9B4BB' });
+    const mkIcon = {
+      explore: icon([
+        React.createElement('path', { key: 1, d: 'M12 3v2M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        React.createElement('path', { key: 2, d: 'M12 11v8m0 0h-2m2 0h2', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' })
+      ]),
+      host: icon([
+        React.createElement('path', { key: 1, d: 'M4 11.5L12 5l8 6.5', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        React.createElement('path', { key: 2, d: 'M6.5 10v7.5h11V10', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        React.createElement('path', { key: 3, d: 'M10 17.5v-4h4v4', stroke: 'currentColor', strokeWidth: 1.8, strokeLinejoin: 'round' })
+      ]),
+      my: icon([
+        React.createElement('rect', { key: 1, x: 4, y: 4, width: 7, height: 7, rx: 2, stroke: 'currentColor', strokeWidth: 1.8 }),
+        React.createElement('rect', { key: 2, x: 13, y: 4, width: 7, height: 7, rx: 2, stroke: 'currentColor', strokeWidth: 1.8 }),
+        React.createElement('rect', { key: 3, x: 4, y: 13, width: 7, height: 7, rx: 2, stroke: 'currentColor', strokeWidth: 1.8 }),
+        React.createElement('path', { key: 4, d: 'M16.5 13.5v6m-3-3h6', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' })
+      ]),
+      reqs: icon([
+        React.createElement('path', { key: 1, d: 'M18 9.5a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        React.createElement('path', { key: 2, d: 'M10.3 19a2 2 0 0 0 3.4 0', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' })
+      ])
+    };
+    const tabDefs = isLister
+      ? [
+        { key: 'explore', label: 'استكشف', icon: mkIcon.explore },
+        { key: 'my', label: 'مزارعي', icon: mkIcon.my },
+        { key: 'reqs', label: 'الطلبات', icon: mkIcon.reqs, badge: pendCount || null }
+      ]
+      : [
+        { key: 'explore', label: 'استكشف', icon: mkIcon.explore },
+        { key: 'host', label: 'ضيّف مزرعتك', icon: mkIcon.host }
+      ];
+    const tabItems = tabDefs.map(t => {
+      const active = s.tab === t.key;
+      return {
+        label: t.label, icon: t.icon, badge: t.badge || null,
+        on: setTab(t.key), style: st(active), iconWrap: iconWrap(active), labelStyle: lbl(active)
+      };
+    });
+
+    // ----- explore -----
+    const cityTabs = ['الكل', 'النبك', 'دير عطية'].map(label => ({
+      label,
+      on: () => this.setState({ city: label }),
+      style: this.chipStyle(label === s.city, { padding: '10px 20px', fontSize: 13 })
+    }));
+    const amenChips = AMENITIES.map(a => {
+      const on = s.filters.includes(a.id);
+      return {
+        label: a.label,
+        on: () => this.setState({ filters: on ? s.filters.filter(x => x !== a.id) : s.filters.concat(a.id) }),
+        style: this.chipStyle(on, { background: on ? '#17252D' : '#FFFFFF', border: on ? 'none' : '1px solid #E4E0D2' })
+      };
+    });
+    const visFarms = s.farms
+      .filter(f => s.city === 'الكل' || f.city === s.city)
+      .filter(f => s.filters.every(id => f.amens.includes(id)));
+    const farms = visFarms.map(f => ({
+      name: f.name, tagline: f.tagline, city: f.city,
+      slotId: 'farm-' + f.id + '-1',
+      placeholder: 'صورة ' + f.name,
+      fromSyp: this.fmt(this.minPrice(f)),
+      fromUsd: this.minUsd(f),
+      mine: isLister && f.owner === LISTER,
+      open: () => this.setState({ screen: 'listing', farmId: f.id, selDay: null, month: 7, err: '' })
+    }));
+
+    // ----- host pitch -----
+    const hostPerks = [
+      { icon: '📅', title: 'تقويم يدير الحجوزات عنك', sub: 'حدد أيامك وأسعارك، والزوار يطلبون الحجز مباشرة — لا رسائل ضائعة.' },
+      { icon: '✅', title: 'أنت صاحب القرار', sub: 'كل طلب يصلك باسم الزائر ورقمه وعدد الضيوف، وتقبله أو ترفضه بضغطة.' },
+      { icon: '🌊', title: 'صفحة أنيقة باسم مزرعتك', sub: 'صور وميزات وأسعار بهوية مصيف — أرسل رابطها بدل منشور فيسبوك.' }
+    ];
+
+    // ----- my farms -----
+    const myFarms = s.farms.filter(f => f.owner === LISTER).map(f => {
+      let availCount = 0, busyCount = 0;
+      [7, 8].forEach(m => {
+        availCount += Object.keys(f.avail[m] || {}).filter(d => !(f.busy[m] || []).includes(+d) && !(m === 7 && +d < MONTHS[7].today)).length;
+        busyCount += (f.busy[m] || []).length;
+      });
+      return {
+        name: f.name, city: f.city,
+        slotId: 'farm-' + f.id + '-1', placeholder: 'صورة ' + f.name,
+        fromSyp: this.fmt(this.minPrice(f)),
+        availCount, busyCount,
+        pendCount: s.reqs.filter(r => r.farmId === f.id && r.status === 'pending').length,
+        editAvail: () => this.setState({ screen: 'avail', availFarmId: f.id, availMonth: 7, tierSel: 0, showNewTier: false }),
+        open: () => this.setState({ screen: 'listing', farmId: f.id, selDay: null, month: 7 })
+      };
+    });
+
+    // ----- requests -----
+    const mkReq = (r) => {
+      const f = this.farmOf(r.farmId);
+      const tierIdx = f && f.avail[r.m] ? f.avail[r.m][r.d] : null;
+      const price = f && tierIdx != null ? this.fmt(f.tiers[tierIdx].syp) : '—';
+      return {
+        farmName: f ? f.name : '', name: r.name, phone: r.phone,
+        wa: 'https://wa.me/963' + r.phone.replace(/\s/g, '').slice(1),
+        people: r.people, dayLabel: this.dayLabel(r.m, r.d), ago: r.ago, notes: r.notes, price,
+        accept: () => this.setState(st0 => {
+          const farms = st0.farms.map(ff => {
+            if (ff.id !== r.farmId) return ff;
+            const busy = Object.assign({}, ff.busy);
+            busy[r.m] = (busy[r.m] || []).concat(r.d);
+            return Object.assign({}, ff, { busy });
+          });
+          return { farms, reqs: st0.reqs.map(x => x.id === r.id ? Object.assign({}, x, { status: 'accepted' }) : x) };
+        }),
+        decline: () => this.setState(st0 => ({ reqs: st0.reqs.map(x => x.id === r.id ? Object.assign({}, x, { status: 'declined' }) : x) })),
+        chipStyle: {
+          flexShrink: 0, fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 100,
+          background: r.status === 'accepted' ? '#E4F4E9' : '#F4EFEA',
+          color: r.status === 'accepted' ? '#1E7A42' : '#93A1AA'
+        },
+        chipText: r.status === 'accepted' ? 'تم التأكيد' : 'مرفوض'
+      };
+    };
+    const pendingReqs = s.reqs.filter(r => r.status === 'pending').map(mkReq);
+    const doneReqs = s.reqs.filter(r => r.status !== 'pending').map(mkReq);
+
+    // ----- listing calendar -----
+    const monthTabs = [7, 8].map(m => ({
+      label: MONTHS[m].name + ' 2026',
+      on: () => this.setState({ month: m }),
+      style: this.chipStyle(s.month === m, { padding: '9px 18px' })
+    }));
+    const calDays = [];
+    const m = s.month;
+    for (let i = 0; i < (MONTHS[m].firstWd + 1) % 7; i++) calDays.push({ n: '', sub: '', style: {}, numStyle: {}, subStyle: {}, on: null });
+    for (let d = 1; d <= MONTHS[m].days; d++) {
+      const tierIdx = farm.avail[m] ? farm.avail[m][d] : null;
+      const busy = (farm.busy[m] || []).includes(d);
+      const past = m === 7 && d < MONTHS[7].today;
+      const off = tierIdx == null;
+      const sel = s.selDay && s.selDay.m === m && s.selDay.d === d;
+      const clickable = !busy && !past && !off;
+      let bg = '#FFFFFF', border = '1.5px solid #EAE4D6', color = '#17252D', subColor = '#6B7A85', sub = '';
+      if (past || off) { bg = 'transparent'; border = 'none'; color = '#C6CED3'; }
+      else if (busy) { bg = '#EDE9DE'; border = 'none'; color = '#A9B4BB'; subColor = '#A9B4BB'; sub = '—'; }
+      else sub = String(farm.tiers[tierIdx].syp);
+      if (sel) { bg = 'var(--accent)'; border = 'none'; color = '#FFFFFF'; subColor = 'rgba(255,255,255,0.85)'; }
+      calDays.push({
+        n: d, sub,
+        on: clickable ? () => this.setState({ selDay: sel ? null : { m, d } }) : null,
+        style: { minHeight: 52, borderRadius: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, background: bg, border, cursor: clickable ? 'pointer' : 'default' },
+        numStyle: { fontSize: 13.5, fontWeight: sel ? 700 : 500, color },
+        subStyle: { fontSize: 9.5, fontWeight: 400, color: subColor }
+      });
+    }
+    const selInfo = s.selDay ? (() => {
+      const f2 = farm; const ti = f2.avail[s.selDay.m][s.selDay.d];
+      return ti == null ? null : { label: this.dayLabel(s.selDay.m, s.selDay.d), syp: f2.tiers[ti].syp, usd: f2.tiers[ti].usd };
+    })() : null;
+
+    // ----- new farm form -----
+    const nf = s.nf;
+    const setNf = (patch) => this.setState({ nf: Object.assign({}, nf, patch), nfErr: '' });
+    const nfAmenChips = AMENITIES.map(a => {
+      const on = nf.amens.includes(a.id);
+      return {
+        label: a.label,
+        on: () => setNf({ amens: on ? nf.amens.filter(x => x !== a.id) : nf.amens.concat(a.id) }),
+        style: this.chipStyle(on, { padding: '8px 14px', fontSize: 12 })
+      };
+    });
+    const nfCities = ['النبك', 'دير عطية'].map(c => ({
+      label: c, on: () => setNf({ city: c }),
+      style: this.chipStyle(nf.city === c, { flex: 1, padding: '12px', fontSize: 13.5, borderRadius: 14 })
+    }));
+
+    // ----- availability painter -----
+    const aFarm = this.farmOf(s.availFarmId) || farm;
+    const am = s.availMonth;
+    const tierRows = aFarm.tiers.map((t, i) => {
+      const on = s.tierSel === i;
+      let count = 0;
+      [7, 8].forEach(mm => { count += Object.values(aFarm.avail[mm] || {}).filter(v => v === i).length; });
+      return {
+        name: t.name, syp: this.fmt(t.syp), count,
+        on: () => this.setState({ tierSel: i }),
+        style: {
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%',
+          padding: '13px 16px', borderRadius: 14, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'right',
+          border: on ? '2px solid ' + TIER_COLORS[i] : '1.5px solid #EAE4D6',
+          background: on ? '#FFFFFF' : '#FFFFFF', color: '#17252D',
+          boxShadow: on ? '0 4px 14px rgba(23,37,45,0.08)' : 'none'
+        },
+        dotStyle: { width: 12, height: 12, borderRadius: 100, background: TIER_COLORS[i], flexShrink: 0 }
+      };
+    });
+    const paintDay = (d) => {
+      this.setState(st0 => {
+        const farms = st0.farms.map(ff => {
+          if (ff.id !== aFarm.id) return ff;
+          const avail = Object.assign({}, ff.avail);
+          const mo = Object.assign({}, avail[am]);
+          if (mo[d] === st0.tierSel) delete mo[d]; else mo[d] = st0.tierSel;
+          avail[am] = mo;
+          return Object.assign({}, ff, { avail });
+        });
+        return { farms };
+      });
+    };
+    const bulkApply = (wds) => () => {
+      this.setState(st0 => {
+        const farms = st0.farms.map(ff => {
+          if (ff.id !== aFarm.id) return ff;
+          const avail = Object.assign({}, ff.avail);
+          const mo = Object.assign({}, avail[am]);
+          for (let d = 1; d <= MONTHS[am].days; d++) {
+            if (am === 7 && d < MONTHS[7].today) continue;
+            if ((ff.busy[am] || []).includes(d)) continue;
+            if (wds === null || wds.includes(wdOf(am, d))) mo[d] = st0.tierSel;
+          }
+          avail[am] = mo;
+          return Object.assign({}, ff, { avail });
+        });
+        return { farms };
+      });
+    };
+    const bulkClear = () => {
+      this.setState(st0 => {
+        const farms = st0.farms.map(ff => {
+          if (ff.id !== aFarm.id) return ff;
+          const avail = Object.assign({}, ff.avail);
+          avail[am] = {};
+          return Object.assign({}, ff, { avail });
+        });
+        return { farms };
+      });
+    };
+    const bulkBtns = [
+      { label: 'كل الخميس', on: bulkApply([4]) },
+      { label: 'كل الجمعة', on: bulkApply([5]) },
+      { label: 'كل السبت', on: bulkApply([6]) },
+      { label: 'كل الشهر', on: bulkApply(null) },
+      { label: 'مسح الشهر', on: bulkClear }
+    ];
+    const paintDays = [];
+    for (let i = 0; i < (MONTHS[am].firstWd + 1) % 7; i++) paintDays.push({ n: '', sub: '', style: {}, numStyle: {}, subStyle: {}, on: null });
+    for (let d = 1; d <= MONTHS[am].days; d++) {
+      const tierIdx = aFarm.avail[am] ? aFarm.avail[am][d] : null;
+      const busy = (aFarm.busy[am] || []).includes(d);
+      const past = am === 7 && d < MONTHS[7].today;
+      let bg = '#FFFFFF', border = '1.5px dashed #D8D2C2', color = '#93A1AA', sub = 'متوقف', subColor = '#C6CED3';
+      if (tierIdx != null) {
+        bg = TIER_COLORS[tierIdx] + '1A'; border = '1.5px solid ' + TIER_COLORS[tierIdx] + '66';
+        color = '#17252D'; sub = String(aFarm.tiers[tierIdx].syp); subColor = TIER_COLORS[tierIdx];
+      }
+      if (busy) { bg = '#EDE9DE'; border = 'none'; color = '#A9B4BB'; sub = 'محجوز'; subColor = '#A9B4BB'; }
+      if (past) { bg = 'transparent'; border = 'none'; color = '#D5DBDE'; sub = ''; }
+      paintDays.push({
+        n: d, sub,
+        on: (!busy && !past) ? () => paintDay(d) : null,
+        style: { minHeight: 52, borderRadius: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, background: bg, border, cursor: (!busy && !past) ? 'pointer' : 'default', boxSizing: 'border-box' },
+        numStyle: { fontSize: 13.5, fontWeight: 500, color },
+        subStyle: { fontSize: 9, fontWeight: 500, color: subColor }
+      });
+    }
+    const availMonthTabs = [7, 8].map(mm => ({
+      label: MONTHS[mm].name + ' 2026',
+      on: () => this.setState({ availMonth: mm }),
+      style: this.chipStyle(am === mm, { padding: '9px 18px' })
+    }));
+
+    const req = s.req || {};
+    return {
+      // routing
+      isExplore: s.screen === null && s.tab === 'explore',
+      isHost: s.screen === null && s.tab === 'host' && !isLister,
+      isMy: s.screen === null && s.tab === 'my' && isLister,
+      isReqs: s.screen === null && s.tab === 'reqs' && isLister,
+      isListing: s.screen === 'listing', isRequest: s.screen === 'request',
+      isSent: s.screen === 'sent', isAddFarm: s.screen === 'addFarm', isAvail: s.screen === 'avail',
+      showTabBar: s.screen === null,
+      isLister, showUsd,
+      tabItems,
+      closeScreen: () => this.setState({ screen: null, selDay: null, err: '' }),
+
+      // explore
+      cityTabs, amenChips, farms, noResults: visFarms.length === 0,
+
+      // host
+      hostPerks,
+      enterLister: () => this.setState({ mode: 'lister', tab: 'my', screen: null }),
+      exitLister: () => this.setState({ mode: 'visitor', tab: 'explore', screen: null }),
+      listerName: LISTER,
+
+      // my farms
+      myFarms,
+      openAddFarm: () => this.setState({ screen: 'addFarm', nfErr: '' }),
+
+      // requests
+      pendingReqs, doneReqs,
+      noPending: pendingReqs.length === 0,
+      hasHistory: doneReqs.length > 0,
+
+      // listing
+      slides: [1, 2, 3].map(i => ({ id: 'farm-' + farm.id + '-' + i, ph: 'صورة ' + i + ' — ' + farm.name })),
+      curName: farm.name, curCity: farm.city, curOwner: farm.owner,
+      curTime: farm.time, curDesc: farm.desc, curCap: farm.cap,
+      curAmens: farm.amens.map(id => AMEN_LABEL[id] || id),
+      monthTabs, calDays,
+      wdNames: ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'],
+      ctaOn: selInfo ? () => this.setState({ screen: 'request', err: '' }) : null,
+      ctaText: selInfo ? ('احجز ' + selInfo.label + ' — ' + this.fmt(selInfo.syp) + ' ل.س') : 'اختر يومًا من التقويم',
+      ctaStyle: {
+        width: '100%', padding: 16, borderRadius: 14, border: 'none',
+        background: selInfo ? 'var(--accent)' : '#EDE9DE',
+        color: selInfo ? '#FFFFFF' : '#93A1AA',
+        fontSize: 14.5, fontWeight: 600, fontFamily: 'inherit', cursor: selInfo ? 'pointer' : 'default'
+      },
+
+      // request form
+      selLabel: selInfo ? selInfo.label : (req.label || ''),
+      selSyp: selInfo ? this.fmt(selInfo.syp) : '',
+      selUsd: selInfo ? selInfo.usd : '',
+      name: s.name, phone: s.phone, people: s.people, notes: s.notes, err: s.err, notesRows: 3,
+      setName: (e) => this.setState({ name: e.target.value }),
+      setPhone: (e) => this.setState({ phone: e.target.value }),
+      setNotes: (e) => this.setState({ notes: e.target.value }),
+      peopleDec: () => this.setState(x => ({ people: Math.max(1, x.people - 1) })),
+      peopleInc: () => this.setState(x => ({ people: Math.min(80, x.people + 1) })),
+      backToListing: () => this.setState({ screen: 'listing', err: '' }),
+      submit: () => {
+        const digits = s.phone.replace(/\D/g, '');
+        if (s.name.trim().length < 3) return this.setState({ err: 'يرجى كتابة الاسم الكامل.' });
+        if (digits.length < 9) return this.setState({ err: 'يرجى إدخال رقم هاتف صحيح.' });
+        this.setState({ screen: 'sent', err: '', req: { label: selInfo ? selInfo.label : '', phone: s.phone, people: s.people } });
+      },
+      sentPhone: req.phone || s.phone,
+      sentPeople: (req.people || s.people) + ' أشخاص',
+
+      // add farm
+      nfName: nf.name, nfLine: nf.line, nfDesc: nf.desc, nfCap: nf.cap,
+      nfStart: nf.start, nfEnd: nf.end, nfErr: s.nfErr, nfDescRows: 4,
+      nfAmenCount: nf.amens.length,
+      nfSetName: (e) => setNf({ name: e.target.value }),
+      nfSetLine: (e) => setNf({ line: e.target.value }),
+      nfSetDesc: (e) => setNf({ desc: e.target.value }),
+      nfSetStart: (e) => setNf({ start: e.target.value }),
+      nfSetEnd: (e) => setNf({ end: e.target.value }),
+      nfCapDec: () => setNf({ cap: Math.max(5, nf.cap - 5) }),
+      nfCapInc: () => setNf({ cap: Math.min(150, nf.cap + 5) }),
+      nfCities, nfAmenChips,
+      startOpts: ['8:00 ص', '9:00 ص', '10:00 ص', '11:00 ص', '12:00 م'],
+      endOpts: ['6:00 م', '8:00 م', '9:00 م', '10:00 م', '11:00 م', '12:00 ل'],
+      nfNext: () => {
+        if (nf.name.trim().length < 3) return this.setState({ nfErr: 'يرجى كتابة اسم المزرعة.' });
+        if (nf.line.trim().length < 5) return this.setState({ nfErr: 'يرجى كتابة السطر التعريفي.' });
+        if (nf.desc.trim().length < 10) return this.setState({ nfErr: 'يرجى كتابة وصف أطول قليلًا.' });
+        if (nf.amens.length < 3) return this.setState({ nfErr: 'اختر 3 ميزات على الأقل.' });
+        const id = Math.max.apply(null, s.farms.map(f => f.id)) + 1;
+        const newFarm = {
+          id, name: nf.name.trim(), city: nf.city, owner: LISTER, cap: nf.cap,
+          tagline: nf.line.trim(), time: nf.start + ' – ' + nf.end,
+          tiers: [{ name: 'السعر الأساسي', syp: 250, usd: 25 }],
+          avail: { 7: {}, 8: {} }, busy: { 7: [], 8: [] },
+          amens: nf.amens.slice(), desc: nf.desc.trim()
+        };
+        this.setState({
+          farms: s.farms.concat(newFarm),
+          screen: 'avail', availFarmId: id, availMonth: 7, tierSel: 0, showNewTier: false,
+          nf: { name: '', city: 'النبك', line: '', desc: '', amens: [], start: '10:00 ص', end: '10:00 م', cap: 30 }
+        });
+      },
+
+      // avail painter
+      availFarmName: aFarm.name,
+      tierRows, availMonthTabs, bulkBtns, paintDays,
+      canAddTier: aFarm.tiers.length < 4,
+      showNewTier: s.showNewTier,
+      newTierToggleLabel: s.showNewTier ? 'إغلاق' : '+ فئة سعر جديدة',
+      toggleNewTier: () => this.setState({ showNewTier: !s.showNewTier }),
+      ntName: s.ntName, ntSyp: s.ntSyp,
+      ntSetName: (e) => this.setState({ ntName: e.target.value }),
+      ntSetSyp: (e) => this.setState({ ntSyp: e.target.value.replace(/\D/g, '') }),
+      ntAdd: () => {
+        const syp = parseInt(s.ntSyp, 10);
+        if (!s.ntName.trim() || !syp) return;
+        this.setState(st0 => {
+          const farms = st0.farms.map(ff => ff.id === aFarm.id
+            ? Object.assign({}, ff, { tiers: ff.tiers.concat({ name: s.ntName.trim(), syp, usd: Math.round(syp / 10) }) })
+            : ff);
+          return { farms, ntName: '', ntSyp: '', showNewTier: false, tierSel: aFarm.tiers.length };
+        });
+      },
+      availBack: () => this.setState({ screen: null, tab: 'my' }),
+      availSave: () => this.setState({ screen: null, tab: 'my' }),
+
+      setRootEl: (el) => { this._root = el; if (el) this.applyVars(); },
+      setScroll: (el) => { this._scroll = el; }
+    };
+  }
+}
+</script>
+</body>
+</html>
