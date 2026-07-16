@@ -63,6 +63,7 @@ export function todayISO(): string {
 // yyyy-mm-dd  →  a whole number of days from today (0 if past/none).
 export function daysUntil(end: string | null): number {
   if (!end) return 0;
+  end = end.slice(0,10)
   const diff = new Date(end + 'T23:59:59').getTime() - Date.now();
   return Math.max(0, Math.ceil(diff / 86400000));
 }

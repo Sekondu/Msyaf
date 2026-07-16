@@ -13,12 +13,16 @@ import {
 import type { AdminUser, AdminFarm, AdminBooking, Role, AccountStatus } from './data';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '../api/client'
-const TOKEN_KEY = 'msyaf_admin_token'; // presence = logged in as admin (mock)
 import type { UseMutationResult } from '@tanstack/react-query';
-import { Navigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+
+
 type NewUser = {
   name: string; phone: string; password: string; role: Role; subscription_days: number | null;
 };
+
+const TOKEN_KEY = 'msyaf_admin_token'; // presence = logged in as admin (mock)
+
 
 type Store = {
   users: AdminUser[];
@@ -40,12 +44,17 @@ const StoreContext = createContext<Store | null>(null);
 let seq = 100; // mock id generator
 const nextId = () => 'u' + ++seq;
 
+
 export const login = () => {
 
+  
+const navigate = useNavigate()
+
     return useMutation({
-      mutationFn: async({phone, password}) =>  await apiFetch("auth/login",{method: "POST", body: {phone, password}}),
+      mutationFn: async({phone, password}) =>  await apiFetch("auth/login",{method: "POST",auth: false, body: {phone, password}}),
       onSuccess: (data) => {
         localStorage.setItem(TOKEN_KEY, data.token);
+        navigate("/", {replace: true})
       },
       onError: (error) => {
         console.log(error)
@@ -83,6 +92,79 @@ export const useCreateNewUser = () => {
     },
     onError: (error) => console.log(error)
     
+  })
+}
+
+export const useUpdateUser = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({name, role, status, id}) => {
+  
+      return await apiFetch(`admin/users/${id}`, {method: "PATCH", auth: true, role: 'ADMIN', body: {
+        name,
+        role,
+        status,
+      }})
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ["all-users"]})
+    },
+    onError: (error) => console.log(error)
+  })
+}
+
+export const useUpdateUserPassword = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({new_password, id}) => {
+      return await apiFetch(`admin/users/${id}/reset-password`, {method: 'POST', auth: true, role: 'ADMIN', body: {
+        new_password
+      }})
+    },
+      onSuccess: () => {
+        queryClient.invalidateQueries({queryKey: ["all-users"]})
+      }
+  })
+}
+
+export const useDeleteUser = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({id}) => {
+      return apiFetch(`admin/users/${id}`, { method: "DELETE", auth: true, role: 'ADMIN'})
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["all-users"]})
+  })
+}
+
+export const listAllFarms = () => {
+  
+  return useQuery({
+    queryKey: ["all-farms"],
+    queryFn: async () => await apiFetch("admin/farms", {method: "GET", auth: true, role: 'ADMIN'})
+  })
+}
+
+export const deleteFarmAsAdmin = () => {
+
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({id}) => {
+      return await apiFetch(`admin/farms/${id}`, {method: 'DELETE', auth: true, role: 'ADMIN'})
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['all-farms'] })
+  })
+}
+
+export const listAllBookings = () => {
+
+  return useQuery({
+    queryKey: ["all-bookings"],
+    queryFn: async () => await apiFetch("admin/bookings", {method: "GET", auth: true, role: 'ADMIN'})
   })
 }
 

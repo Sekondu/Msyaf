@@ -1,6 +1,6 @@
 
 type ApiOptions = {
-    method: 'GET' | 'PUT' | 'POST' | 'DELETE',
+    method: 'GET' | 'PUT' | 'POST' | 'DELETE' | 'PATCH',
     headers?: Record<string, string>,
     auth?: boolean,
     body?: unknown,
@@ -62,6 +62,8 @@ export async function apiFetch(path, opts : ApiOptions = {}): Promise<T> {
 
             if(ContentType.includes('application/json')) data = await res.json()
             else data = await res.text()
+
+            console.log(data.message ? data.message : "")
 
             return data
         }

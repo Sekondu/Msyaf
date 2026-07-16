@@ -3,6 +3,7 @@
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAdmin } from './store';
 import { Logo } from '../Logo';
+import { getToken } from '../api/client';
 
 const NAV = [
   { to: '/', label: 'الرئيسية', end: true },
@@ -12,9 +13,9 @@ const NAV = [
 ];
 
 export function Layout() {
-  const { isAdmin, logout } = useAdmin();
+  const {  logout } = useAdmin();
   const navigate = useNavigate();
-  if (!isAdmin) return <Navigate to="/login" replace />;
+  if (!getToken('ADMIN')) return <Navigate to="/login" replace />;
 
   return (
     <div className="min-h-screen">

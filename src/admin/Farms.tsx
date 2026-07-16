@@ -1,19 +1,24 @@
 // Farms oversight: every farm with its owner, with the ability to remove any
 // farm (mirrors GET /admin/farms + DELETE /admin/farms/:id).
 import { useState } from 'react';
-import { useAdmin } from './store';
+import { deleteFarmAsAdmin, listAllFarms, useAdmin } from './store';
 import { INPUT_CLASS } from './ui';
 
 export function Farms() {
-  const { farms, deleteFarm } = useAdmin();
+  
   const [q, setQ] = useState('');
 
-  const visible = farms.filter((f) =>
+  const { data: farms } = listAllFarms()
+  const {mutate, error} = deleteFarmAsAdmin()
+
+  const visible = farms !== undefined && farms.data !== null && farms.data !== undefined && farms.data.length > 0 ? farms.data.filter((f) =>
     !q || f.name.includes(q) || f.city.includes(q) || f.owner.name.includes(q),
-  );
+  ) : [];
+
+  console.log(farms)
 
   const remove = (id: string, name: string) => {
-    if (confirm(`حذف «${name}» نهائيًا؟ لا يمكن التراجع.`)) deleteFarm(id);
+    if (confirm(`حذف «${name}» نهائيًا؟ لا يمكن التراجع.`)) mutate({id});
   };
 
   return (
@@ -21,7 +26,7 @@ export function Farms() {
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-[22px] font-bold">المزارع</h1>
-          <p className="mt-1 text-[13px] font-light text-[var(--muted)]">{farms.length} مزرعة على المنصة</p>
+          <p className="mt-1 text-[13px] font-light text-[var(--muted)]">{farms ? farms.length : 0} مزرعة على المنصة</p>
         </div>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث بالاسم أو المدينة أو المالك…" className={INPUT_CLASS + ' max-w-[320px]'} />
       </div>
@@ -38,14 +43,14 @@ export function Farms() {
             </tr>
           </thead>
           <tbody>
-            {visible.map((f) => (
+            {farms !== undefined && visible.map((f) => (
               <tr key={f.id} className="border-b border-[var(--line)] last:border-0">
                 <td className="px-5 py-3.5 font-semibold">{f.name}</td>
                 <td className="px-5 py-3.5 text-[var(--muted)]">{f.city}</td>
-                <td className="px-5 py-3.5" dir="ltr">{f.cap}</td>
+                <td className="px-5.5 py-3.5">{f.cap}</td>
                 <td className="px-5 py-3.5">
-                  <div className="font-medium">{f.owner.name}</div>
-                  <div className="text-[11.5px] font-light text-[var(--faint)]" dir="ltr">{f.owner.phone}</div>
+                  <div className="font-medium py-3.5">{f.owner.name}</div>
+                  <div className="text-[11.5px] font-light text-[var(--faint)]">{f.owner.phone}</div>
                 </td>
                 <td className="px-5 py-3.5 text-end">
                   <button onClick={() => remove(f.id, f.name)} className="text-[12.5px] font-medium text-[#B3402A] hover:underline">حذف</button>

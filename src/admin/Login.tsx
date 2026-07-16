@@ -16,7 +16,6 @@ export function Login() {
 
   const submit = () => {
     mutate({phone, password},
-      {onSuccess: () => { navigate("/", {replace: true}) }}
     )
 
   };

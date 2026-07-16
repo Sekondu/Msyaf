@@ -2,7 +2,7 @@
 // filter (mirrors GET /admin/bookings?status=). Admins don't accept/decline —
 // that's the lister's job — so there are no actions here.
 import { useState } from 'react';
-import { useAdmin } from './store';
+import { listAllBookings } from './store';
 import { BOOKING_LABEL } from './data';
 import type { BookingStatus } from './data';
 import { Badge } from './ui';
@@ -17,10 +17,10 @@ const FILTERS: { key: BookingStatus | 'all'; label: string }[] = [
 const TONE: Record<BookingStatus, 'amber' | 'green' | 'red'> = { pending: 'amber', approved: 'green', rejected: 'red' };
 
 export function Bookings() {
-  const { bookings } = useAdmin();
+  const {data: bookings} = listAllBookings()
   const [filter, setFilter] = useState<BookingStatus | 'all'>('all');
 
-  const visible = bookings.filter((b) => filter === 'all' || b.status === filter);
+  const visible = bookings !== undefined && bookings.data.length > 0 ? bookings.data.filter((b) => filter === 'all' || b.status === filter) : [];
 
   return (
     <div>
@@ -56,14 +56,14 @@ export function Bookings() {
               <tr key={b.id} className="border-b border-[var(--line)] last:border-0">
                 <td className="px-5 py-3.5">
                   <div className="font-semibold">{b.name}</div>
-                  <div className="text-[11.5px] font-light text-[var(--faint)]" dir="ltr">{b.phone}</div>
+                  <div className="text-[11.5px] font-light text-[var(--faint)]">{b.phone}</div>
                 </td>
                 <td className="px-5 py-3.5 text-[var(--muted)]">{b.farm_name}</td>
                 {/* First day, with a +N when the booking spans several. Title lists them all. */}
-                <td className="px-5 py-3.5" dir="ltr" title={b.dates.join('، ')}>
+                <td className="px-5 py-3.5" title={b.dates.join('، ')}>
                   {b.dates[0]}{b.dates.length > 1 && <span className="text-[var(--faint)]"> +{b.dates.length - 1}</span>}
                 </td>
-                <td className="px-5 py-3.5" dir="ltr">{b.people}</td>
+                <td className="px-5 py-3.5">{b.people}</td>
                 <td className="px-5 py-3.5"><Badge tone={TONE[b.status]}>{BOOKING_LABEL[b.status]}</Badge></td>
               </tr>
             ))}

@@ -2,7 +2,7 @@
 // each user's subscription (by days OR end date — both are shown), reset a
 // password, and delete. Mirrors the /admin/users endpoints.
 import { useState, useEffect } from 'react';
-import { useAdmin, useListUsers, useCreateNewUser } from './store';
+import { useAdmin, useListUsers, useCreateNewUser, useUpdateUser, useUpdateUserPassword, useDeleteUser } from './store';
 import {
   ROLE_LABEL, STATUS_LABEL, SUB_LABEL, daysUntil, subStatusOf, todayISO,
 } from './data';
@@ -20,7 +20,8 @@ export function Users() {
   const { updateUser, deleteUser } = useAdmin();
   const [q, setQ] = useState('');
   const [modal, setModal] = useState<ModalState>(null);
-
+  const {mutate, error: updateError} = useUpdateUser()
+  const {mutate: deleteMutate} = useDeleteUser()
   // Call with a direct string matching our updated hook signature
   const { data: response, isLoading, isError, error } = useListUsers(q);
 
@@ -30,8 +31,13 @@ export function Users() {
 
   const remove = (u: AdminUser) => {
     if (u.role === 'ADMIN') return alert('لا يمكن حذف حساب مدير من هنا.');
-    if (confirm(`حذف «${u.name}» وكل مزارعه؟ لا يمكن التراجع.`)) deleteUser(u.id);
+    deleteMutate({id: u.id})
   };
+
+  const update = (id, status) => {
+
+    mutate({status, id})
+  }
 
   return (
     <div>
@@ -105,7 +111,7 @@ export function Users() {
                   <td className="px-5 py-3.5">
                     <div className="flex items-center justify-end gap-3 text-[12.5px] font-medium whitespace-nowrap">
                       <button onClick={() => setModal({ type: 'sub', user: u })} className="text-[var(--accent)] hover:underline">الاشتراك</button>
-                      <button onClick={() => updateUser(u.id, { status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' })} className="text-[var(--muted)] hover:underline">
+                      <button onClick={() => update(u.id,   u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' )} className="text-[var(--muted)] hover:underline">
                         {u.status === 'ACTIVE' ? 'إيقاف' : 'تفعيل'}
                       </button>
                       <button onClick={() => setModal({ type: 'reset', user: u })} className="text-[var(--muted)] hover:underline">كلمة المرور</button>
@@ -179,7 +185,7 @@ function SubscriptionModal({ user, onClose }: { user: AdminUser; onClose: () => 
   const [mode, setMode] = useState<'days' | 'date'>('days');
   const [days, setDays] = useState('30');
   const [date, setDate] = useState(user.subscription_end ?? todayISO());
-
+  
   const save = () => {
     if (mode === 'days') setSubscription(user.id, { days: Number(days) || 0 });
     else setSubscription(user.id, { end_date: date });
@@ -191,7 +197,7 @@ function SubscriptionModal({ user, onClose }: { user: AdminUser; onClose: () => 
       <div className="flex flex-col gap-4">
         {/* Current state — both values shown, matching the list. */}
         <div className="bg-[var(--sand)] rounded-xl px-4 py-3 text-[13px]">
-          <div className="flex justify-between"><span className="text-[var(--muted)]">ينتهي في</span><span dir="ltr" className="font-semibold">{user.subscription_end ?? '—'}</span></div>
+          <div className="flex justify-between"><span className="text-[var(--muted)]">ينتهي في</span><span dir="ltr" className="font-semibold">{new Date(date).toLocaleDateString('ar-EG', {weekday: 'long', year: 'numeric', month: 'short', day: '2-digit'}) ?? '—'}</span></div>
           <div className="flex justify-between mt-1"><span className="text-[var(--muted)]">المتبقّي</span><span className="font-semibold">{user.subscription_end ? `${daysUntil(user.subscription_end)} يوم` : '—'}</span></div>
         </div>
 
@@ -220,17 +226,20 @@ function SubscriptionModal({ user, onClose }: { user: AdminUser; onClose: () => 
 function ResetPasswordModal({ user, onClose }: { user: AdminUser; onClose: () => void }) {
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
+  const {mutate, error} = useUpdateUserPassword()
 
   const save = () => {
     if (password.length < 8) return setErr('كلمة المرور 8 أحرف على الأقل.');
-    onClose(); // mock — the backend call lands with TanStack Query
+    mutate({new_password: password, id: user.id},
+      {onSuccess: (onClose)}
+    )
   };
 
   return (
     <Modal title={`كلمة مرور جديدة: ${user.name}`} onClose={onClose}>
       <div className="flex flex-col gap-3.5">
         <Field label="كلمة المرور الجديدة"><input value={password} onChange={(e) => setPassword(e.target.value)} type="password" className={INPUT_CLASS} /></Field>
-        {err && <div className="text-[12px] font-medium text-[#B3402A]">{err}</div>}
+        {error && <div className="text-[12px] font-medium text-[#B3402A]">{error.message}</div>}
         <button onClick={save} className="py-3 rounded-xl bg-[var(--accent)] text-white text-[14px] font-semibold active:scale-[0.98] transition-transform">تعيين</button>
       </div>
     </Modal>
