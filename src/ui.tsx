@@ -2,6 +2,7 @@
 // three places — if something ends up used only once, inline it instead.
 import type { ReactNode } from 'react';
 import type { Media } from './data';
+import { Logo } from './Logo';
 
 // Pill filter/toggle button. Caller controls padding + font-size via className.
 export function Chip({
@@ -70,11 +71,18 @@ export function FarmMedia({ media, className = '', children }: { media?: Media[]
           />
         </>
       ) : (
-        <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-0 w-full h-full opacity-90">
-          <path d="M0 150 Q100 100 200 140 T400 130 L400 200 L0 200 Z" fill="rgba(255,255,255,0.10)" />
-          <path d="M0 168 Q120 130 240 160 T400 150 L400 200 L0 200 Z" fill="rgba(255,255,255,0.16)" />
-          <circle cx="330" cy="52" r="26" fill="#F4B840" />
-        </svg>
+        <>
+          {/* Soft hills fill the panel — safe to stretch to any card size. */}
+          <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+            <path d="M0 150 Q100 110 200 140 T400 132 L400 200 L0 200 Z" fill="rgba(255,255,255,0.10)" />
+            <path d="M0 170 Q120 138 240 162 T400 152 L400 200 L0 200 Z" fill="rgba(255,255,255,0.16)" />
+          </svg>
+          {/* Centered brand mark at a fixed size, so it stays perfectly
+              proportioned — the old stretched <circle> sun became an oval. */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Logo size={54} stroke="rgba(255,255,255,0.92)" />
+          </div>
+        </>
       )}
       {children}
     </div>

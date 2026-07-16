@@ -1,7 +1,7 @@
 // Lister requests: pending booking requests to accept/decline, then a history
 // list of everything already handled.
 import { useStore } from '../store';
-import { dayLabel, priceLabel } from '../data';
+import { dayLabel, daysLabel, daysTotal, priceLabel } from '../data';
 import type { BookingRequest, Farm } from '../data';
 
 // WhatsApp deep link for a Syrian number (drop the leading 0, prefix 963).
@@ -11,10 +11,18 @@ function waLink(phone: string, text?: string) {
   return text ? base + '?text=' + encodeURIComponent(text) : base;
 }
 
-// Price label for a request's day ("… ل.س" / "بالتواصل"), or '—' if the day has no tier.
+// Total price across all of a request's days ("… ل.س" / "بالتواصل"), or '—'.
 function reqPrice(farm: Farm | undefined, r: BookingRequest) {
-  const tierIdx = farm?.avail[r.m]?.[r.d];
-  return farm && tierIdx != null ? priceLabel(farm.tiers[tierIdx].syp) : '—';
+  if (!farm) return '—';
+  const total = daysTotal(farm, r.days);
+  return total.syp > 0 ? priceLabel(total.syp) + (total.hasOnRequest ? ' +' : '') : 'بالتواصل';
+}
+
+// The day(s) of a request, compact: first day plus a "+N" when there are more.
+function reqDaysShort(r: BookingRequest) {
+  const first = r.days[0];
+  if (!first) return '';
+  return dayLabel(first) + (r.days.length > 1 ? ` +${r.days.length - 1}` : '');
 }
 
 export function Requests() {
@@ -43,7 +51,7 @@ export function Requests() {
           // Open WhatsApp to the visitor with the decision (they never log in,
           // so this is how they hear back).
           const notify = (approved: boolean) => {
-            const when = dayLabel(r.m, r.d);
+            const when = daysLabel(r.days);
             const msg = approved
               ? `مرحبًا ${r.name} 👋\nتمت الموافقة على حجزك في ${farm?.name} ليوم ${when}.\nبانتظارك، وأي تفاصيل أخرى نتفق عليها هنا. — مصيف`
               : `مرحبًا ${r.name}\nنعتذر، تعذّر تأكيد حجز ${farm?.name} ليوم ${when}.\nيسعدنا استضافتك في يوم آخر. — مصيف`;
@@ -64,7 +72,7 @@ export function Requests() {
               </div>
 
               <div className="flex gap-4 mt-2 text-[12.5px] font-light text-[#4A5A64]">
-                <span className="font-medium text-[var(--ink)]">📅 {dayLabel(r.m, r.d)}</span>
+                <span className="font-medium text-[var(--ink)]" title={daysLabel(r.days)}>📅 {reqDaysShort(r)}</span>
                 <span>{r.people} شخصًا</span>
                 <span className="ms-auto font-semibold text-[var(--coral)]" dir="ltr">{reqPrice(farm, r)}</span>
               </div>
@@ -104,8 +112,8 @@ export function Requests() {
                     <div className="text-[13px] font-medium">
                       {r.name} · <span className="font-light text-[var(--muted)]">{farmOf(r.farmId)?.name}</span>
                     </div>
-                    <div className="text-[11.5px] font-light text-[var(--faint)] mt-0.5">
-                      {dayLabel(r.m, r.d)} · {r.people} شخصًا
+                    <div className="text-[11.5px] font-light text-[var(--faint)] mt-0.5" title={daysLabel(r.days)}>
+                      {reqDaysShort(r)} · {r.people} شخصًا
                     </div>
                   </div>
                   <span

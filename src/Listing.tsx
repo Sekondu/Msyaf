@@ -4,7 +4,8 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useStore } from './store';
-import { AMEN_LABEL, MONTHS, MONTH_NUMS, WD_NAMES, dayLabel, priceLabel, startingPrice, tierHours, isPast } from './data';
+import { AMEN_LABEL, WD_NAMES, monthMeta, monthLabel, farmMonths, isoOf, priceLabel, startingPrice, tierHours, isPast, daysTotal, prepayTotal, fmt } from './data';
+import type { Farm } from './data';
 import { Logo } from './Logo';
 import { FarmMedia } from './ui';
 
@@ -14,8 +15,8 @@ export function Listing() {
   const navigate = useNavigate();
   const farm = farms.find((f) => f.id === Number(id));
 
-  const [month, setMonth] = useState(7);
-  const [selDay, setSelDay] = useState<{ m: number; d: number } | null>(null);
+  const [monthSel, setMonthSel] = useState(''); // '' → first available month
+  const [selDays, setSelDays] = useState<string[]>([]); // ISO dates chosen to book
   const [slide, setSlide] = useState(0); // active photo in the hero gallery
 
   if (!farm) {
@@ -32,15 +33,20 @@ export function Listing() {
   const media = farm.media ?? [];
   const price = startingPrice(farm);
 
-  // Price + hours of the currently selected day (null if nothing valid is selected).
-  const selTier = selDay ? farm.avail[selDay.m]?.[selDay.d] : undefined;
-  const selInfo =
-    selDay && selTier != null
-      ? { label: dayLabel(selDay.m, selDay.d), syp: farm.tiers[selTier].syp, hours: tierHours(farm.tiers[selTier]) }
-      : null;
+  // Months this farm has availability in, and the active tab.
+  const months = farmMonths(farm);
+  const month = months.includes(monthSel) ? monthSel : (months[0] ?? '');
+
+  // Total of the chosen days, and a toggle helper for the calendar.
+  const hasSel = selDays.length > 0;
+  const total = daysTotal(farm, selDays);
+  const totalText = total.syp > 0 ? `${fmt(total.syp)} ل.س${total.hasOnRequest ? ' +' : ''}` : 'بالتواصل';
+  const prepay = prepayTotal(farm, selDays); // deposit for the chosen days
+  const toggleDay = (iso: string) =>
+    setSelDays((cur) => (cur.includes(iso) ? cur.filter((x) => x !== iso) : cur.concat(iso)));
 
   // Visit hours vary per day (per tier). Show a single value if they all match,
-  // otherwise say so; the exact hours appear once a day is picked.
+  // otherwise say they differ per day.
   const hoursSet = new Set(farm.tiers.map((t) => tierHours(t)));
   const hoursLabel = hoursSet.size === 1 && farm.tiers[0] ? tierHours(farm.tiers[0]) : 'تختلف حسب اليوم';
 
@@ -127,7 +133,7 @@ export function Listing() {
           <div className="flex-1">
             <div className="text-[11.5px] font-light text-[var(--muted)]">وقت الزيارة</div>
             <div className="text-[14px] font-semibold mt-0.5 whitespace-nowrap" dir={hoursLabel === 'تختلف حسب اليوم' ? undefined : 'ltr'}>
-              {selInfo ? selInfo.hours : hoursLabel}
+              {hoursLabel}
             </div>
           </div>
           <div className="w-px h-8 bg-[#E2DAC6]" />
@@ -136,6 +142,20 @@ export function Listing() {
             <div className="text-[14px] font-semibold mt-0.5">{farm.cap} شخصًا</div>
           </div>
         </div>
+
+        {/* Deposit policy, if the lister requires one. */}
+        {farm.prepay && (
+          <div className="flex items-start gap-2.5 mt-3 px-[16px] py-3 rounded-2xl bg-[#FBF3E0] text-[#9A6B14]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="shrink-0 mt-0.5">
+              <rect x="3.5" y="6" width="17" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.7" />
+              <circle cx="12" cy="12" r="2.4" stroke="currentColor" strokeWidth="1.7" />
+            </svg>
+            <span className="text-[12.5px] font-light leading-[1.8]">
+              يتطلب عربونًا مقدّمًا يُدفع قبل <span className="font-semibold">{farm.prepay.daysBefore} أيام</span> من أول يوم زيارة —
+              يُحتسب حسب الأيام المختارة.
+            </span>
+          </div>
+        )}
 
         <p className="mt-[18px] text-[13.5px] font-light leading-[2] text-[#3D4C55]">{farm.desc}</p>
 
@@ -154,23 +174,23 @@ export function Listing() {
         </div>
 
         {/* Calendar */}
-        <h3 className="mt-7 mb-0.5 text-[16px] font-semibold">اختر يوم الزيارة</h3>
-        <p className="mb-3 text-[12px] font-light text-[var(--muted)]">السعر تحت كل يوم بآلاف الليرات</p>
+        <h3 className="mt-7 mb-0.5 text-[16px] font-semibold">اختر أيام الزيارة</h3>
+        <p className="mb-3 text-[12px] font-light text-[var(--muted)]">يمكنك اختيار أكثر من يوم · السعر تحت كل يوم بآلاف الليرات</p>
 
-        <div className="flex gap-2 mb-3.5">
-          {MONTH_NUMS.map((m) => (
+        <div className="flex gap-2 mb-3.5 overflow-x-auto no-scrollbar">
+          {months.map((ym) => (
             <button
-              key={m}
-              onClick={() => setMonth(m)}
-              className="px-[18px] py-2.5 rounded-full border text-[12.5px] cursor-pointer transition-colors"
+              key={ym}
+              onClick={() => setMonthSel(ym)}
+              className="shrink-0 px-[18px] py-2.5 rounded-full border text-[12.5px] cursor-pointer transition-colors"
               style={{
-                background: month === m ? 'var(--accent)' : '#FFFFFF',
-                color: month === m ? '#FFFFFF' : '#4A5A64',
-                borderColor: month === m ? 'transparent' : 'var(--line-2)',
-                fontWeight: month === m ? 600 : 400,
+                background: month === ym ? 'var(--accent)' : '#FFFFFF',
+                color: month === ym ? '#FFFFFF' : '#4A5A64',
+                borderColor: month === ym ? 'transparent' : 'var(--line-2)',
+                fontWeight: month === ym ? 600 : 400,
               }}
             >
-              {MONTHS[m].name} 2026
+              {monthLabel(ym)}
             </button>
           ))}
         </div>
@@ -183,11 +203,13 @@ export function Listing() {
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 pb-2">
-          {buildCalendarCells(farm, month, selDay, (m, d) =>
-            setSelDay((cur) => (cur && cur.m === m && cur.d === d ? null : { m, d })),
-          )}
-        </div>
+        {month ? (
+          <div className="grid grid-cols-7 gap-1.5 pb-2">
+            {buildCalendarCells(farm, month, selDays, toggleDay)}
+          </div>
+        ) : (
+          <p className="py-6 text-center text-[13px] font-light text-[var(--faint)]">لا توجد أيام متاحة حاليًا</p>
+        )}
 
         {/* Legend */}
         <div className="flex items-center gap-4 pb-2.5 text-[11px] font-light text-[var(--muted)]">
@@ -208,49 +230,51 @@ export function Listing() {
         className="sticky bottom-0 px-[22px] pt-3.5 pb-10"
         style={{ background: 'linear-gradient(to top, var(--bg) 78%, rgba(252,249,242,0))' }}
       >
-        {selInfo && (
-          <div className="mb-2.5 flex items-center justify-center gap-1.5 text-[12px] font-light text-[var(--muted)]">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="var(--accent)" strokeWidth="1.7" />
-              <path d="M12 7.5V12l3 2" stroke="var(--accent)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            ساعات الزيارة هذا اليوم: <span className="font-medium text-[var(--ink)]" dir="ltr">{selInfo.hours}</span>
+        {hasSel && (
+          <div className="mb-2.5 flex flex-wrap items-center justify-center gap-x-1.5 text-[12px] font-light text-[var(--muted)]">
+            <span className="font-medium text-[var(--ink)]">{selDays.length} {selDays.length === 1 ? 'يوم مختار' : 'أيام مختارة'}</span>
+            · الإجمالي <span className="font-semibold text-[var(--coral)]" dir="ltr">{totalText}</span>
+            {prepay > 0 && (
+              <>· عربون <span className="font-semibold text-[#9A6B14]" dir="ltr">{fmt(prepay)} ل.س</span></>
+            )}
           </div>
         )}
         <button
-          onClick={() => selInfo && navigate(`/farm/${farm.id}/book?m=${selDay!.m}&d=${selDay!.d}`)}
-          disabled={!selInfo}
+          // Carry the chosen days to the request form as ?days=2026-07-18,2026-07-19 (refresh-safe).
+          onClick={() => hasSel && navigate(`/farm/${farm.id}/book?days=${[...selDays].sort().join(',')}`)}
+          disabled={!hasSel}
           className="w-full py-4 rounded-[14px] text-[14.5px] font-semibold transition-transform active:scale-[0.98]"
           style={{
-            background: selInfo ? 'var(--accent)' : '#EDE9DE',
-            color: selInfo ? '#FFFFFF' : 'var(--faint)',
-            cursor: selInfo ? 'pointer' : 'default',
+            background: hasSel ? 'var(--accent)' : '#EDE9DE',
+            color: hasSel ? '#FFFFFF' : 'var(--faint)',
+            cursor: hasSel ? 'pointer' : 'default',
           }}
         >
-          {selInfo ? `احجز ${selInfo.label} — ${priceLabel(selInfo.syp)}` : 'اختر يومًا من التقويم'}
+          {hasSel ? `احجز ${selDays.length} ${selDays.length === 1 ? 'يوم' : 'أيام'} — ${totalText}` : 'اختر يومًا أو أكثر من التقويم'}
         </button>
       </div>
     </div>
   );
 }
 
-// Build the day cells (with leading blanks) for one month of the booking calendar.
+// Build the day cells (with leading blanks) for one month (ym) of the calendar.
 function buildCalendarCells(
-  farm: import('./data').Farm,
-  m: number,
-  selDay: { m: number; d: number } | null,
-  onPick: (m: number, d: number) => void,
+  farm: Farm,
+  ym: string,
+  selDays: string[],
+  onPick: (iso: string) => void,
 ) {
+  const { days, firstCol } = monthMeta(ym);
   const cells = [];
-  const blanks = (MONTHS[m].firstWd + 1) % 7;
-  for (let i = 0; i < blanks; i++) cells.push(<div key={'b' + i} />);
+  for (let i = 0; i < firstCol; i++) cells.push(<div key={'b' + i} />);
 
-  for (let d = 1; d <= MONTHS[m].days; d++) {
-    const tierIdx = farm.avail[m]?.[d];
-    const busy = (farm.busy[m] || []).includes(d);
-    const past = isPast(m, d);
+  for (let d = 1; d <= days; d++) {
+    const iso = isoOf(ym, d);
+    const tierIdx = farm.avail[iso];
+    const busy = farm.busy.includes(iso);
+    const past = isPast(iso);
     const off = tierIdx == null;
-    const sel = !!selDay && selDay.m === m && selDay.d === d;
+    const sel = selDays.includes(iso);
     const clickable = !busy && !past && !off;
 
     let bg = '#FFFFFF', border = '1.5px solid var(--line-2)', color = '#17252D', subColor = 'var(--muted)', sub = '';
@@ -269,7 +293,7 @@ function buildCalendarCells(
     cells.push(
       <div
         key={d}
-        onClick={clickable ? () => onPick(m, d) : undefined}
+        onClick={clickable ? () => onPick(iso) : undefined}
         className="min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5"
         style={{ background: bg, border, cursor: clickable ? 'pointer' : 'default' }}
       >

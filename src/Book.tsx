@@ -1,10 +1,10 @@
-// Booking request form. Reads the chosen farm (:id) and day (?m=&d=), collects
-// the visitor's details, and on submit files a pending request in the store.
-// The success state is shown in-place instead of a separate route.
+// Booking request form. Reads the chosen farm (:id) and days (?days=7-18,7-19),
+// collects the visitor's details, and on submit files a pending request in the
+// store. The success state is shown in-place instead of a separate route.
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStore } from './store';
-import { dayLabel, fmt, tierHours } from './data';
+import { dayLabel, fmt, tierHours, daysTotal, prepayTotal } from './data';
 import { BackButton, INPUT_CLASS } from './ui';
 
 export function Book() {
@@ -14,9 +14,10 @@ export function Book() {
   const { farms, addRequest } = useStore();
 
   const farm = farms.find((f) => f.id === Number(id));
-  const m = Number(params.get('m'));
-  const d = Number(params.get('d'));
-  const tierIdx = farm?.avail[m]?.[d];
+
+  // Parse ?days=2026-07-18,2026-07-19 and keep only days that are available here.
+  const requested = (params.get('days') ?? '').split(',').filter(Boolean);
+  const days = farm ? requested.filter((iso) => farm.avail[iso] != null) : [];
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -25,11 +26,11 @@ export function Book() {
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
 
-  // No valid farm/day → nothing to book, go back to the listing (or list).
-  if (!farm || tierIdx == null) {
+  // No valid farm/days → nothing to book, go back to the listing (or list).
+  if (!farm || days.length === 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-8 text-center">
-        <p className="text-[15px] text-[var(--muted)]">لم يتم اختيار يوم صالح للحجز</p>
+        <p className="text-[15px] text-[var(--muted)]">لم يتم اختيار أيام صالحة للحجز</p>
         <button onClick={() => navigate('/farm/' + id)} className="text-[14px] font-semibold text-[var(--accent)]">
           العودة إلى المزرعة
         </button>
@@ -37,13 +38,14 @@ export function Book() {
     );
   }
 
-  const tier = farm.tiers[tierIdx];
-  const label = dayLabel(m, d);
+  const total = daysTotal(farm, days);
+  const totalText = total.syp > 0 ? `${fmt(total.syp)} ل.س${total.hasOnRequest ? ' +' : ''}` : 'بالتواصل';
+  const prepay = prepayTotal(farm, days); // summed across the chosen days' tiers
 
   const submit = () => {
     if (name.trim().length < 3) return setErr('يرجى كتابة الاسم الكامل.');
     if (phone.replace(/\D/g, '').length < 9) return setErr('يرجى إدخال رقم هاتف صحيح.');
-    addRequest({ farmId: farm.id, name: name.trim(), phone, people, m, d, notes: notes.trim() });
+    addRequest({ farmId: farm.id, name: name.trim(), phone, people, days, notes: notes.trim() });
     setErr('');
     setSent(true);
   };
@@ -66,8 +68,11 @@ export function Book() {
 
         <div className="mt-6 w-full bg-white border border-[var(--line)] rounded-2xl px-[18px] py-[15px] flex flex-col gap-2 text-right">
           <Row label="المزرعة" value={farm.name} />
-          <Row label="اليوم" value={label} />
+          <Row label="عدد الأيام" value={<span dir="ltr">{days.length}</span>} />
           <Row label="عدد الأشخاص" value={<span dir="ltr">{people}</span>} />
+          {prepay > 0 && (
+            <Row label="العربون" value={<span dir="ltr">{fmt(prepay)} ل.س</span>} />
+          )}
           <div className="flex justify-between items-center text-[13px]">
             <span className="font-light text-[var(--muted)]">الحالة</span>
             <span className="flex items-center gap-1.5 font-medium text-[#9A6B14]">
@@ -99,21 +104,30 @@ export function Book() {
       </header>
 
       <div className="px-[22px] pt-5 pb-12 flex flex-col gap-[18px]">
-        {/* Summary */}
-        <div className="bg-[var(--sand)] rounded-2xl px-[18px] py-[15px] flex flex-col gap-2">
-          <Row label="اليوم" value={label} />
-          <Row label="وقت الزيارة" value={tierHours(tier)} />
+        {/* Summary: one row per chosen day, then the total. */}
+        <div className="bg-[var(--sand)] rounded-2xl px-[18px] py-[15px] flex flex-col gap-2.5">
+          {days.map((iso) => {
+            const tier = farm.tiers[farm.avail[iso]!];
+            return (
+              <div key={iso} className="flex justify-between items-baseline text-[13px]">
+                <span className="font-medium">{dayLabel(iso)}</span>
+                <span className="flex items-baseline gap-2">
+                  <span className="text-[11px] font-light text-[var(--muted)]" dir="ltr">{tierHours(tier)}</span>
+                  <span className="font-semibold text-[var(--coral)]" dir="ltr">{tier.syp > 0 ? `${fmt(tier.syp)}` : '☎'}</span>
+                </span>
+              </div>
+            );
+          })}
           <div className="flex justify-between items-baseline text-[13px] border-t border-[#E9E2D0] pt-2.5">
-            <span className="font-light text-[var(--muted)]">سعر اليوم</span>
-            {tier.syp > 0 ? (
-              <span className="flex items-baseline gap-1.5">
-                <span className="font-bold text-[16px] text-[var(--coral)]" dir="ltr">{fmt(tier.syp)} ل.س</span>
-                <span className="text-[12px] font-light text-[var(--muted)]" dir="ltr">${tier.usd}</span>
-              </span>
-            ) : (
-              <span className="font-bold text-[15px] text-[var(--coral)]">بالتواصل</span>
-            )}
+            <span className="font-light text-[var(--muted)]">الإجمالي ({days.length} {days.length === 1 ? 'يوم' : 'أيام'})</span>
+            <span className="font-bold text-[16px] text-[var(--coral)]" dir="ltr">{totalText}</span>
           </div>
+          {farm.prepay && prepay > 0 && (
+            <div className="flex justify-between items-baseline text-[12px] text-[#9A6B14]">
+              <span className="font-light">عربون مقدّم (قبل {farm.prepay.daysBefore} أيام)</span>
+              <span className="font-semibold" dir="ltr">{fmt(prepay)} ل.س</span>
+            </div>
+          )}
         </div>
 
         <label className="flex flex-col gap-2">
@@ -147,7 +161,9 @@ export function Book() {
         </label>
 
         <p className="text-[12px] font-light leading-[1.9] text-[var(--muted)]">
-          الحجز يتأكد بعد موافقة صاحب المزرعة، والاتفاق على العربون والدفع يتم بينكما مباشرة.
+          {farm.prepay && prepay > 0
+            ? `الحجز يتأكد بعد موافقة صاحب المزرعة، ويُدفع عربون ${fmt(prepay)} ل.س قبل ${farm.prepay.daysBefore} أيام من أول يوم. باقي الاتفاق يتم بينكما مباشرة.`
+            : 'الحجز يتأكد بعد موافقة صاحب المزرعة، والاتفاق على العربون والدفع يتم بينكما مباشرة.'}
         </p>
 
         {err && <div className="text-[12.5px] font-medium text-[#B3402A] bg-[#FBEEEA] rounded-xl px-4 py-3">{err}</div>}
@@ -160,7 +176,7 @@ export function Book() {
   );
 }
 
-// A label/value row used in the summary + confirmation cards.
+// A label/value row used in the confirmation card.
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex justify-between text-[13px]">

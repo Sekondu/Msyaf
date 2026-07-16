@@ -25,6 +25,8 @@ export function AddFarm() {
   const [start, setStart] = useState('10:00 ص');
   const [end, setEnd] = useState('10:00 م');
   const [cap, setCap] = useState(30);
+  const [prepayOn, setPrepayOn] = useState(false);
+  const [prepayDays, setPrepayDays] = useState('3');
   const [err, setErr] = useState('');
 
   const toggleAmen = (id: string) =>
@@ -60,10 +62,11 @@ export function AddFarm() {
       media,
       // syp 0 = "بالتواصل" by default; the lister sets prices + per-day hours in step 2.
       tiers: [{ name: 'متاح', syp: 0, usd: 0, start, end }],
-      avail: { 7: {}, 8: {} },
-      busy: { 7: [], 8: [] },
+      avail: {},
+      busy: [],
       amens: amens.slice(),
       desc: desc.trim(),
+      prepay: prepayOn ? { daysBefore: Number(prepayDays) || 0 } : null,
     });
     navigate('/my/' + id + '/pricing', { replace: true });
   };
@@ -199,6 +202,36 @@ export function AddFarm() {
               −
             </button>
           </div>
+        </div>
+
+        {/* Optional pre-payment (deposit) policy. */}
+        <div className="flex flex-col gap-2.5">
+          <label className="flex items-center justify-between">
+            <span className="flex flex-col">
+              <span className="text-[13px] font-medium text-[#3D4C55]">طلب عربون مقدّم</span>
+              <span className="text-[11.5px] font-light text-[var(--faint)]">مبلغ يُدفع قبل موعد الزيارة لتأكيد الحجز</span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={prepayOn}
+              onClick={() => setPrepayOn((v) => !v)}
+              className="relative w-12 h-7 rounded-full transition-colors shrink-0"
+              style={{ background: prepayOn ? 'var(--accent)' : '#D8D2C2' }}
+            >
+              <span className="absolute top-1 h-5 w-5 rounded-full bg-white transition-all" style={{ insetInlineStart: prepayOn ? 24 : 4 }} />
+            </button>
+          </label>
+
+          {prepayOn && (
+            <div className="flex flex-col gap-1.5">
+              <label className="flex flex-col gap-1.5 max-w-[180px]">
+                <span className="text-[12px] font-light text-[var(--faint)]">يُدفع قبل كم يوم</span>
+                <input value={prepayDays} onChange={(e) => setPrepayDays(e.target.value.replace(/\D/g, ''))} dir="ltr" inputMode="numeric" className={INPUT_CLASS + ' text-left'} />
+              </label>
+              <span className="text-[11px] font-light text-[var(--faint)]">مبلغ العربون يُحدَّد لكل فئة سعر في الخطوة التالية.</span>
+            </div>
+          )}
         </div>
 
         {err && <div className="text-[12.5px] font-medium text-[#B3402A] bg-[#FBEEEA] rounded-xl px-4 py-3">{err}</div>}

@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* Brand tokens — the same palette as the consumer app, redeclared here so the
+   ops bundle is self-contained (no mobile #root frame bleeds in from index.css). */
+:root {
+  --accent: #0C7B93;   /* teal — primary */
+  --coral: #E2643B;    /* accents */
+  --gold: #F4B840;
+  --bg: #F7F4EC;       /* slightly cooler warm than the app, reads as a console */
+  --card: #FFFFFF;
+  --line: #ECE5D6;     /* card borders */
+  --line-2: #E4DDCE;   /* input borders */
+  --ink: #17252D;      /* main text */
+  --muted: #6B7A85;    /* secondary text */
+  --faint: #93A1AA;    /* hints */
+  --sand: #F1ECDE;     /* soft panels */
+  --shadow-card: 0 1px 2px rgba(23, 37, 45, 0.04), 0 6px 16px -8px rgba(23, 37, 45, 0.12);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Alexandria', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Desktop-first: full width, unlike the app's 480px phone frame. */
+#root { min-height: 100vh; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.001ms !important; }
+}

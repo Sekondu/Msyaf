@@ -4,6 +4,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 import tailwindcss from "@tailwindcss/vite"
 
 export default defineConfig({
+  // Two separate bundles from one project: the consumer app (index.html →
+  // app.msyaf.net) and the ops/admin panel (admin.html → ops.msyaf.net).
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        admin: 'admin.html',
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

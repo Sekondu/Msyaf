@@ -11,8 +11,10 @@ import {
 } from './data';
 import type { Farm, BookingRequest } from './data';
 
-const FARMS_KEY = 'msyaf_farms';
-const REQS_KEY = 'msyaf_requests';
+// Keys carry a schema version — bumping it discards any older-shaped localStorage
+// (avoids crashes when the data model changes) and re-seeds fresh.
+const FARMS_KEY = 'msyaf_farms_v2';
+const REQS_KEY = 'msyaf_requests_v2';
 const TOKEN_KEY = 'JWT_TOKEN_MAKE'; // presence = logged in as a lister
 
 // Read JSON from localStorage, falling back to seed data on first run / bad data.
@@ -42,9 +44,10 @@ function normalizeFarms(farms: Farm[]): Farm[] {
     media: f.media ?? [],
     // Backfill visit hours on tiers saved before they existed.
     tiers: (f.tiers ?? []).map((t) => ({ ...t, start: t.start ?? '10:00 ص', end: t.end ?? '10:00 م' })),
-    avail: f.avail ?? { 7: {}, 8: {} },
-    busy: f.busy ?? { 7: [], 8: [] },
+    avail: f.avail ?? {},
+    busy: f.busy ?? [],
     amens: f.amens ?? [],
+    prepay: f.prepay ?? null,
   }));
 }
 
@@ -102,12 +105,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setRequests((prev) => prev.concat({ ...req, id: nextId(prev), status: 'pending', ago: 'الآن' }));
   };
 
-  // Accepting a request confirms it and locks that day on the farm's calendar.
+  // Accepting a request confirms it and locks every booked day on the calendar.
   const acceptRequest: Store['acceptRequest'] = (id) => {
     const req = requests.find((r) => r.id === id);
     if (!req) return;
     setFarms((prev) =>
-      prev.map((f) => (f.id === req.farmId ? { ...f, busy: { ...f.busy, [req.m]: (f.busy[req.m] || []).concat(req.d) } } : f)),
+      prev.map((f) => {
+        if (f.id !== req.farmId) return f;
+        const busy = [...f.busy];
+        for (const iso of req.days) if (!busy.includes(iso)) busy.push(iso);
+        return { ...f, busy };
+      }),
     );
     setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'accepted' } : r)));
   };

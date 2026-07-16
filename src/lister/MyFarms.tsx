@@ -2,7 +2,7 @@
 // farm or edit a farm's pricing/availability.
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { MONTH_NUMS, isPast, priceLabel, startingPrice } from '../data';
+import { isPast, priceLabel, startingPrice } from '../data';
 import type { Farm } from '../data';
 import { FarmMedia } from '../ui';
 
@@ -45,13 +45,9 @@ export function MyFarms() {
 }
 
 function FarmRow({ farm, pending, navigate }: { farm: Farm; pending: number; navigate: (to: string) => void }) {
-  let availCount = 0;
-  let busyCount = 0;
-  MONTH_NUMS.forEach((m) => {
-    const days = Object.keys(farm.avail[m] || {}).map(Number);
-    availCount += days.filter((d) => !(farm.busy[m] || []).includes(d) && !isPast(m, d)).length;
-    busyCount += (farm.busy[m] || []).length;
-  });
+  // Open days = painted days that aren't booked or in the past.
+  const availCount = Object.keys(farm.avail).filter((iso) => !farm.busy.includes(iso) && !isPast(iso)).length;
+  const busyCount = farm.busy.length;
 
   return (
     <article className="bg-white border border-[var(--line)] rounded-[22px] p-[9px]" style={{ boxShadow: 'var(--shadow-card)' }}>
